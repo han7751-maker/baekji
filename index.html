@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>백지 클랜 요원 조회</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+.t-term{--bg:#040904;--panel:#08130a;--panel2:#0c1c0f;--ink:#8dffa8;--dim:#57a668;--acc:#ff4d4d;--gold:#ffd166;--line:#1d4527;--ok:#8dffa8;--body:"Nanum Gothic Coding",monospace}
+.t-paper{--bg:#3a2f25;--panel:#efe2bf;--panel2:#e6d6ab;--ink:#2a2017;--dim:#76613f;--acc:#b81f19;--gold:#9a6b00;--line:#c7b386;--ok:#2d6a3a;--body:"Gowun Batang",serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);overflow-x:clip;min-height:100vh}
+body.t-term{background:radial-gradient(ellipse at 50% -10%,#123019,#040904 65%) fixed}
+body.t-paper{background:#3a2f25 repeating-linear-gradient(90deg,#41352a 0 3px,#3a2f25 3px 11px) fixed}
+body.t-term::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.55));z-index:60}
+#rain{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:.16;pointer-events:none}
+.t-paper #rain{display:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:840px;margin:0 auto;padding:0 16px}
+.mono{font-family:"Nanum Gothic Coding",monospace}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="t-term">
+<canvas id="rain" aria-hidden="true"></canvas>
+
+<style>
+header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.t-paper header{background:#2c231b;border-color:#5d4b38;color:#efe2bf}
+.hbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:30px;height:36px;color:var(--ink);flex:none;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ink) 50%,transparent))}
+.t-paper .brand svg{color:#efe2bf;filter:none}
+.brand b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:22px;line-height:1;display:block}
+.brand small{font-size:12px;color:var(--dim);display:block;margin-top:3px}
+.t-paper .brand small{color:#bca983}
+.tools{display:flex;gap:6px}
+.tbtn{border:1px solid var(--line);background:transparent;border-radius:8px;padding:0 12px;min-height:44px;font-size:14px}
+.t-paper .tbtn{border-color:#6d5a44}
+.sbar{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);padding-bottom:6px}
+.t-paper .sbar{color:#bca983}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0b84a;margin-right:5px;vertical-align:1px}
+.dot.on{background:#3ddc6b;box-shadow:0 0 8px #3ddc6b;animation:blink 2s steps(1) infinite}.dot.off{background:var(--acc)}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:inherit;padding:10px 13px;border-bottom:3px solid transparent;font-weight:700;font-size:15px;min-height:44px;display:flex;align-items:center;opacity:.7}
+nav a.cur{border-color:var(--acc);opacity:1}
+nav a.gold{color:var(--gold);opacity:1}
+.ticker{overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--line);background:var(--panel2);font-size:14px}
+.t-paper .ticker{background:#e3cf9d;color:#2a2017;border-color:#c7b386}
+.ticker.urgent{background:var(--acc);color:#fff;animation:urg 1s steps(1) infinite}
+@keyframes urg{50%{background:#7a0000}}
+.ticker div{display:inline-block;padding:8px 0 8px 100%;animation:tick 28s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+@keyframes blink{50%{opacity:0}}
+</style>
+<header>
+  <div class="wrap">
+    <div class="hbar">
+      <div class="brand">
+        <svg viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v34H4z" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M26 2v10h10" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="20" cy="25" r="5.5" fill="currentColor"/><path d="M17.2 28h5.6l1.8 10h-9.2z" fill="currentColor"/></svg>
+        <div><b>백지 클랜</b><small>통합 요원 관리망 BJ-NET</small></div>
+      </div>
+      <div class="tools">
+        <button class="tbtn" id="styleBtn" type="button">기밀 서류 스타일</button>
+        <button class="tbtn" id="muteBtn" type="button" aria-pressed="false">소리 켜짐</button>
+      </div>
+    </div>
+    <div class="sbar mono"><span><span class="dot" id="netDot"></span><span id="netTxt">본부 연결 중</span></span><span>본부 시각 <span id="clock">--:--:--</span></span><span id="whoTxt">접속: 신원 미확인</span></div>
+    <nav id="nav">
+      <a href="#lookup" data-v="lookup">신원 확인</a>
+      <a href="#me" data-v="me" class="hide" id="meTab">내 프로필</a>
+      <a href="#radio" data-v="radio" class="hide" id="radioTab">무전실<span class="badge hide" id="radioBadge"></span></a>
+      <a href="#ops" data-v="ops">작전 게시판</a>
+      <a href="#rank" data-v="rank">공적 순위</a>
+      <a href="#hq" data-v="hq" class="gold hide" id="hqTab">관리자 본부</a>
+    </nav>
+  </div>
+  <div class="ticker" id="ticker"><div id="tickTxt">본부 공지를 불러오는 중입니다</div></div>
+</header>
+
+<style>
+main{padding-bottom:30px}
+.view{display:none;padding-top:26px}.view.cur{display:block}
+.console{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;position:relative;box-shadow:0 0 60px rgba(141,255,168,.08),inset 0 0 0 1px rgba(141,255,168,.04)}
+.t-paper .console{border-radius:3px;box-shadow:0 18px 40px rgba(0,0,0,.45);transform:rotate(-.35deg)}
+.t-paper .console::before{content:"";position:absolute;top:-10px;left:36px;width:70px;height:22px;background:rgba(240,230,200,.7);transform:rotate(-4deg);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.corner{position:absolute;width:18px;height:18px;border:2px solid var(--ink);opacity:.6}
+.corner.a{top:8px;left:8px;border-right:0;border-bottom:0}.corner.b{top:8px;right:8px;border-left:0;border-bottom:0}.corner.c{bottom:8px;left:8px;border-right:0;border-top:0}.corner.d{bottom:8px;right:8px;border-left:0;border-top:0}
+.t-paper .corner{display:none}
+.chead{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.radar{flex:none;width:clamp(78px,20vw,112px);aspect-ratio:1;border-radius:50%;border:1px solid var(--ink);position:relative;overflow:hidden;background:radial-gradient(circle,transparent 30%,color-mix(in srgb,var(--ink) 6%,transparent) 31% 32%,transparent 33% 62%,color-mix(in srgb,var(--ink) 8%,transparent) 63% 64%,transparent 65%)}
+.radar::before{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,color-mix(in srgb,var(--ink) 55%,transparent),transparent 70deg);animation:spin 3s linear infinite;border-radius:50%}
+.radar::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.radar i{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);animation:blink 1.6s steps(1) infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.t-paper .radar{border-color:var(--dim)}
+.boot{font-size:13px;color:var(--dim);min-height:5em;white-space:pre-wrap}
+.boot b{color:var(--ink)}
+.cursor{display:inline-block;width:.6em;height:1em;background:var(--ink);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+h1{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(32px,7vw,50px);line-height:1.05;margin:14px 0 6px;text-shadow:0 0 18px color-mix(in srgb,var(--ink) 35%,transparent)}
+.t-paper h1{text-shadow:none}
+.lead{margin:0 0 18px;color:var(--dim)}
+.field{display:flex;gap:10px}
+#agentNo{flex:1;font:700 clamp(28px,7vw,40px)/1 "Nanum Gothic Coding",monospace;letter-spacing:.35em;text-align:center;background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:14px 8px;width:100%}
+.t-paper #agentNo{border-style:dashed;border-color:var(--dim)}
+#agentNo::placeholder{color:var(--line);letter-spacing:.2em}
+.go{background:var(--ink);color:var(--panel);border:0;border-radius:10px;padding:0 22px;font-family:"Black Han Sans",sans-serif;font-size:22px;min-height:60px}
+.t-paper .go{background:var(--acc);color:#fff3dc}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.pad button{border:1px solid var(--line);background:transparent;border-radius:10px;min-height:54px;font:700 22px "Nanum Gothic Coding",monospace}
+.pad button:active{background:var(--line)}
+.secnote{margin-top:14px;font-size:13px;color:var(--dim);display:flex;gap:8px;align-items:flex-start}
+.secnote svg{flex:none;width:18px;height:18px;margin-top:2px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.spot{margin-top:22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:linear-gradient(120deg,color-mix(in srgb,var(--gold) 20%,var(--panel)),var(--panel) 70%);border:1px solid var(--gold);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}
+.t-paper .spot{border-radius:2px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.spot::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.12) 50%,transparent 60%);animation:shine 4s infinite;pointer-events:none}
+@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.spot .lab{font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.04em}
+.spot b{display:block;font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:28px;line-height:1.1}
+.spot p{margin:4px 0 0;font-size:15px}
+.av{width:72px;height:72px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;overflow:hidden;color:var(--gold);background:var(--panel2);flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.av svg{width:80%}
+</style>
+<main class="wrap">
+<section class="view cur" id="v-lookup">
+  <div class="console" id="console">
+    <span class="corner a"></span><span class="corner b"></span><span class="corner c"></span><span class="corner d"></span>
+    <div class="chead">
+      <div class="boot mono" id="boot"></div>
+      <div class="radar" aria-hidden="true"><i style="left:62%;top:30%"></i><i style="left:28%;top:64%;animation-delay:.7s"></i></div>
+    </div>
+    <h1>요원 비밀번호를<br>입력하십시오</h1>
+    <p class="lead">본부에서 개별 발급한 비밀번호로만 자신의 기밀 파일을 열 수 있습니다.</p>
+    <form class="field" id="form" autocomplete="off">
+      <input id="agentNo" name="agentNo" type="password" inputmode="numeric" maxlength="8" placeholder="••••••" aria-label="요원 비밀번호" autocomplete="off">
+      <button class="go" type="submit">확인</button>
+    </form>
+    <div class="pad" id="pad"></div>
+    <div class="secnote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>비밀번호는 다른 요원에게 알려 주지 마십시오. 잊어버린 경우 관리자에게 재발급을 요청하세요.</span></div>
+  </div>
+  <div id="spotBox"></div>
+
+<style>
+#result{margin-top:28px;scroll-margin-top:210px}
+.file{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px 20px 20px;position:relative;overflow:hidden}
+.file.anim{animation:open .6s ease-out}
+.file.anim>*{animation:rise .5s both}
+.file.anim>*:nth-child(4){animation-delay:.15s}.file.anim>*:nth-child(5){animation-delay:.3s}.file.anim>*:nth-child(n+6){animation-delay:.45s}
+.t-paper .file{border-radius:2px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.t-paper .file::after{content:"";position:absolute;width:150px;height:150px;right:-30px;bottom:60px;border-radius:50%;border:10px solid rgba(120,70,20,.12);pointer-events:none}
+.clip{position:absolute;top:-8px;left:24px;width:26px;height:64px;display:none}
+.t-paper .clip{display:block}
+@keyframes open{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.docno{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--dim);border-bottom:1px dashed var(--line);padding-bottom:8px;margin-bottom:16px;flex-wrap:wrap}
+.stamp{position:absolute;top:44px;right:-4px;font-family:"Black Han Sans",sans-serif;font-size:clamp(18px,5vw,28px);color:var(--acc);border:4px solid var(--acc);padding:2px 12px;transform:rotate(12deg);opacity:.85;border-radius:6px;pointer-events:none}
+.file.anim .stamp{animation:stamp .5s .8s both cubic-bezier(.3,1.6,.5,1)}
+@keyframes stamp{from{transform:rotate(12deg) scale(3);opacity:0}}
+.ribbon{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#1b1300;font-weight:700;font-size:13px;padding:3px 12px;border-radius:4px;margin-bottom:12px}
+.fhead{display:flex;gap:18px;align-items:center;padding-right:84px}
+.photo{flex:none;width:clamp(100px,26vw,140px);aspect-ratio:3/4;border:2px solid var(--ink);border-radius:6px;display:grid;place-items:center;color:var(--ink);background:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--ink) 8%,transparent) 6px 7px);position:relative;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;filter:saturate(.85) contrast(1.05)}
+.t-term .photo img{filter:grayscale(1) sepia(1) hue-rotate(70deg) saturate(2.2) brightness(.95)}
+.photo.max{border-color:var(--gold);box-shadow:0 0 22px color-mix(in srgb,var(--gold) 35%,transparent)}
+.photo .scanl{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);pointer-events:none}
+.t-paper .photo{border-radius:0;border:8px solid #fbf6e6;border-bottom-width:24px;box-shadow:3px 4px 8px rgba(0,0,0,.35);transform:rotate(-3deg)}
+.t-paper .photo .scanl{display:none}
+.photo svg{width:84%}
+.fno{font-size:13px;color:var(--dim)}
+.fhead h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(32px,8vw,48px);line-height:1.05;margin:2px 0 6px}
+.lv{font-weight:700;margin-bottom:8px}
+.lv i{font-style:normal;color:var(--gold);letter-spacing:2px}
+.st{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;border:1px solid currentColor}
+.st-on{color:var(--ok)}.st-sleep{color:#e0b84a}.t-paper .st-sleep{color:#9a6b00}.st-mia{color:var(--acc);animation:blink 1.2s steps(1) infinite}
+.pts{display:inline-block;margin-left:6px;font-size:13px;font-weight:700;color:var(--gold)}
+.motto{margin-top:16px;position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:17px;font-weight:700}
+.motto::before{content:"";position:absolute;top:-8px;left:40px;width:14px;height:14px;background:var(--panel2);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
+.motto small{display:block;font-weight:400;font-size:13px;color:var(--dim)}
+h3{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:20px;margin:26px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h3 small{font:400 12px var(--body);color:var(--dim)}
+dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px 14px;margin:20px 0 0}
+dt{color:var(--dim);font-size:14px;padding-top:2px}dd{margin:0;font-weight:700}
+.bar{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bar span{height:14px;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.bar span i{display:block;height:100%;width:0;background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 60%,transparent),var(--ink));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.bar b{text-align:right}
+.mis{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dotted var(--line)}
+.mis em{font-style:normal;font-size:12px;color:var(--dim);display:block}
+.tag{flex:none;font-weight:700;font-size:13px;padding:1px 10px;border-radius:4px;border:2px solid}
+.tag.ok{color:var(--ok)}.tag.no{color:var(--acc)}.tag.run{color:var(--gold)}
+.empty{color:var(--dim);font-size:14px;padding:6px 0}
+.medals{display:flex;flex-wrap:wrap;gap:8px}
+.medal{border:2px solid var(--ink);border-radius:99px;padding:4px 14px 4px 8px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
+.medal::before{content:"";width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a0,#c99a1e);box-shadow:0 0 0 2px var(--panel),0 0 0 3px #c99a1e}
+blockquote{margin:0;padding:14px 16px;border-left:4px solid var(--acc);background:color-mix(in srgb,var(--acc) 7%,transparent);font-size:17px}
+blockquote footer{font-size:13px;color:var(--dim);margin-top:6px}
+.orders{display:grid;gap:10px}
+.order{border:2px dashed var(--acc);border-radius:10px;padding:12px 14px;background:color-mix(in srgb,var(--acc) 6%,transparent);position:relative}
+.order::before{content:"비밀 지령";position:absolute;top:-11px;left:12px;background:var(--panel);color:var(--acc);font-size:12px;font-weight:700;padding:0 6px}
+.order small{display:block;color:var(--dim);font-size:12px;margin-top:4px}
+.redact{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.blk{background:var(--ink);color:var(--ink);border:0;border-radius:2px;min-height:32px;padding:0 10px;letter-spacing:-2px;user-select:none}
+.blk.open{background:transparent;color:var(--acc);letter-spacing:0;border:1px dashed var(--acc);font-weight:700}
+.sub{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:var(--panel2)}
+.sub .av{border-color:var(--ink);color:var(--ink);width:64px;height:64px}
+.sub b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:22px;display:block;line-height:1.1}
+.sub small{color:var(--dim);font-size:13px}
+.sub .btns{margin:8px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.acts button{flex:1 1 170px;min-height:52px;border-radius:10px;border:2px solid var(--ink);background:transparent;font-weight:700;font-size:16px}
+.acts .boom{border-color:var(--acc);color:var(--acc)}
+.acts .gold{border-color:var(--gold);background:var(--gold);color:#1b1300}
+.sign{display:flex;justify-content:flex-end;gap:10px;align-items:center;margin-top:18px;font-size:12px;color:var(--dim)}
+.sign i{font-family:"Gowun Batang",serif;font-size:22px;color:var(--acc);transform:rotate(-8deg);border:2px solid var(--acc);border-radius:50%;width:54px;height:54px;display:grid;place-items:center;font-style:normal;font-weight:700}
+.denied{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--panel));border-radius:14px;padding:24px 20px;color:var(--acc);animation:shake .5s}
+.denied h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(34px,9vw,54px);line-height:1;margin:0 0 14px}
+.denied p{margin:4px 0;color:var(--ink)}
+.denied .acts button{border-color:var(--acc);color:var(--acc)}
+</style>
+  <div id="result" aria-live="polite"></div>
+</section>
+
+<style>
+.sec-h{margin-bottom:16px}
+.sec-h h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(30px,6vw,42px);line-height:1.05;margin:0}
+.sec-h p{margin:4px 0 0;color:var(--dim)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.t-paper .card{border-radius:2px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.pedit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:600px){.pedit{grid-template-columns:minmax(0,1fr)}}
+.pphoto{display:grid;gap:8px;justify-items:center}
+.pphoto .photo{width:150px}
+.upl{position:relative;display:inline-flex;align-items:center;justify-content:center;border:2px dashed var(--ink);border-radius:10px;min-height:44px;padding:0 14px;font-weight:700;font-size:14px;cursor:pointer;width:150px;text-align:center}
+.upl input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upl.drag{background:var(--line)}
+.board{display:grid;gap:14px}
+.op{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;position:relative}
+.t-paper .op{border-radius:2px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.op h4{margin:0 0 4px;font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:22px;line-height:1.2;padding-right:80px}
+.op .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--dim)}
+.op .meta b{color:var(--gold)}
+.op p{margin:10px 0}
+.op .to{display:flex;flex-wrap:wrap;gap:6px}
+.op .to span{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.op .to span.ok{border-color:var(--ok);color:var(--ok)}.op .to span.no{border-color:var(--acc);color:var(--acc);text-decoration:line-through}
+.op .badge{position:absolute;top:14px;right:14px;font-weight:700;font-size:12px;padding:2px 8px;border:2px solid var(--gold);color:var(--gold);border-radius:4px;transform:rotate(6deg)}
+.op.done{opacity:.72}.op.done .badge{border-color:var(--ok);color:var(--ok)}
+.stars{color:var(--gold);letter-spacing:1px}
+.rank{display:grid;gap:10px}
+.rk{display:grid;grid-template-columns:2.2em auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.t-paper .rk{border-radius:2px}
+.rk .n{font-family:"Black Han Sans",sans-serif;font-size:26px;text-align:center}
+.rk:nth-child(1){border-color:var(--gold);box-shadow:0 0 24px color-mix(in srgb,var(--gold) 18%,transparent)}
+.rk:nth-child(1) .n{color:var(--gold)}
+.rk .av{width:48px;height:48px;border-color:var(--line);color:var(--ink)}
+.rk:nth-child(1) .av{border-color:var(--gold)}
+.rk b{display:block;font-size:17px}
+.rk small{color:var(--dim);font-size:13px}
+.rk .track{height:10px;border:1px solid var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
+.rk .track i{display:block;height:100%;background:var(--ink)}
+.rk .p{font-family:"Nanum Gothic Coding",monospace;font-weight:700;font-size:20px;color:var(--gold)}
+</style>
+<section class="view" id="v-me">
+  <div class="sec-h"><h2>내 프로필 꾸미기</h2><p>사진과 한마디는 내 기밀 파일과 공적 순위에 표시됩니다.</p></div>
+  <div class="card">
+    <label class="f" id="pWhoWrap">꾸밀 요원<select id="p_who"></select></label>
+    <div class="pedit" style="margin-top:16px">
+      <div class="pphoto">
+        <div class="photo" id="p_prev"></div>
+        <label class="upl" id="p_drop">사진 올리기<input type="file" id="p_file" accept="image/*" aria-label="프로필 사진 파일"></label>
+        <button class="btn sm red" type="button" id="p_rm">사진 내리기</button>
+        <span class="note" id="p_upnote" style="margin:0;text-align:center;max-width:150px"></span>
+      </div>
+      <div class="fg">
+        <label class="f full">한마디 (상태 메시지)<input id="p_motto" maxlength="60" placeholder="예: 오늘도 아무도 모르게 퇴근"></label>
+        <label class="f full">좋아하는 것<input id="p_likes" maxlength="60" placeholder="예: 붕어빵, 첩보 영화"></label>
+        <label class="f full">특기<input id="p_talent" maxlength="60" placeholder="예: 3초 만에 사라지기"></label>
+        <label class="f full">자기소개<textarea id="p_intro" maxlength="300" placeholder="다른 요원들에게 남기는 소개 한 단락"></textarea></label>
+      </div>
+    </div>
+    <div class="btns"><button class="btn pri" type="button" id="p_save">프로필 저장</button><button class="btn" type="button" id="p_view">내 파일 보기</button></div>
+  </div>
+</section>
+
+<style>
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;line-height:1;animation:blink 1.2s steps(1) infinite}
+.radio{background:linear-gradient(180deg,#1b221c,#0d120e);border:2px solid #2c3a2e;border-radius:22px;padding:18px 16px 16px;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.06),inset 0 -6px 0 rgba(0,0,0,.35);color:#c8f7d2}
+.t-paper .radio{background:linear-gradient(180deg,#5b5a3e,#3f3e2a);border-color:#2f2e1f;color:#f3ecd2}
+.radio::before{content:"";position:absolute;top:-46px;right:44px;width:10px;height:56px;border-radius:6px 6px 2px 2px;background:linear-gradient(90deg,#222,#555,#222);box-shadow:0 -6px 0 2px #111}
+.rhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.lcd{background:#0b1f12;border:2px solid #050c07;border-radius:10px;padding:8px 12px;color:#9dffb5;box-shadow:inset 0 0 18px rgba(157,255,181,.18);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.t-paper .lcd{background:#c9c08a;color:#2b2a14;border-color:#2f2e1f;box-shadow:inset 0 0 14px rgba(0,0,0,.25)}
+.lcd span{font-size:12px;opacity:.75;width:100%}
+.lcd b{font-size:clamp(28px,7vw,40px);line-height:1;letter-spacing:.06em;text-shadow:0 0 10px currentColor}
+.t-paper .lcd b{text-shadow:none}
+.lcd small{font-size:13px}
+.meters{display:grid;gap:6px;justify-items:end}
+.sig{display:flex;gap:3px;align-items:flex-end;height:26px}
+.sig i{width:6px;background:#9dffb5;border-radius:1px;opacity:.25;transition:opacity .15s}
+.sig i:nth-child(1){height:20%}.sig i:nth-child(2){height:40%}.sig i:nth-child(3){height:60%}.sig i:nth-child(4){height:80%}.sig i:nth-child(5){height:100%}
+.sig i.on{opacity:1;box-shadow:0 0 6px #9dffb5}
+.t-paper .sig i{background:#f3ecd2}
+.lamp{display:flex;align-items:center;gap:6px;font-size:13px}
+.led{width:12px;height:12px;border-radius:50%;background:#3ddc6b;box-shadow:0 0 10px #3ddc6b}
+.led.tx{background:#ff4d4d;box-shadow:0 0 14px #ff4d4d;animation:blink .25s steps(1) infinite}
+.led.rx{background:#ffc23d;box-shadow:0 0 14px #ffc23d;animation:blink .35s steps(1) infinite}
+#wave{display:block;width:100%;height:56px;margin:12px 0 10px;background:#050c07;border-radius:8px;border:1px solid #1f3324}
+.t-paper #wave{background:#2b2a14;border-color:#1c1b0d}
+.t-paper .t-paper .rnote{font-size:12px;opacity:.85;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 2px 8px}
+.rnote button{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font-size:12px;min-height:24px}
+.rpane{display:none}.rpane.cur{display:block}
+.screen{position:relative;height:min(52vh,460px);background:#06120a;border:2px solid #050c07;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 40px rgba(0,0,0,.8)}
+.t-paper .screen{background:#e9dfbc;border-color:#2f2e1f;box-shadow:inset 0 0 26px rgba(80,60,20,.35)}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.screen.glitch{animation:glitch .35s steps(2)}
+@keyframes glitch{0%{transform:translate(0)}20%{transform:translate(-3px,1px) skewX(2deg);filter:hue-rotate(40deg)}40%{transform:translate(3px,-1px)}60%{transform:translate(-2px,0) skewX(-2deg)}80%{transform:translate(2px,1px)}100%{transform:translate(0);filter:none}}
+.staticCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;opacity:.06;transition:opacity .25s;z-index:2}
+.rlog{position:absolute;inset:0;overflow-y:auto;padding:12px 10px 16px;display:flex;flex-direction:column;gap:10px;z-index:1;color:#bdf7c9}
+.t-paper .rlog{color:#2b2a14}
+.tuneOv{position:absolute;inset:0;z-index:3;display:grid;place-items:center;text-align:center;background:rgba(3,10,5,.82);font-family:"Nanum Gothic Coding",monospace;color:#9dffb5;font-size:15px}
+.t-paper .tuneOv{background:rgba(233,223,188,.9);color:#2b2a14}
+.tuneOv b{display:block;font-size:22px;margin-bottom:6px}
+.tbar{width:180px;height:8px;border:1px solid currentColor;margin:10px auto 0;border-radius:4px;overflow:hidden}
+.tbar i{display:block;height:100%;width:0;background:currentColor;animation:tfill .9s ease-out forwards}
+@keyframes tfill{to{width:100%}}
+.rmsg{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;align-items:start;max-width:92%}
+.rmsg.me{grid-template-columns:minmax(0,1fr) 40px;margin-left:auto}
+.rmsg.me .av{order:2}
+.rmsg .av{width:40px;height:40px;border-width:1px;border-color:#3d6b47;color:#9dffb5}
+.t-paper .rmsg .av{border-color:#6d5a44;color:#2b2a14}
+.bub{background:rgba(157,255,181,.08);border:1px solid rgba(157,255,181,.25);border-radius:4px 12px 12px 12px;padding:7px 11px}
+.rmsg.me .bub{background:rgba(157,255,181,.18);border-radius:12px 4px 12px 12px}
+.t-paper .bub{background:rgba(255,255,255,.5);border-color:rgba(43,42,20,.25)}
+.t-paper .rmsg.me .bub{background:rgba(255,255,255,.85)}
+.rmsg.sos .bub{background:rgba(255,77,77,.18);border-color:#ff4d4d;animation:sosb 1s steps(1) 4}
+@keyframes sosb{50%{background:rgba(255,77,77,.45)}}
+.rmeta{display:flex;gap:8px;align-items:baseline;font-size:12px;opacity:.8;margin-bottom:2px}
+.rmsg.me .rmeta{justify-content:flex-end}
+.rmeta b{font-size:13px;opacity:1}
+.rtxt{font-size:16px;line-height:1.45;word-break:break-word;white-space:pre-wrap}
+.rmsg.sos .rtxt::before{content:"긴급 ";color:#ff4d4d;font-weight:700}
+.rdel{background:none;border:0;color:inherit;opacity:.6;font-size:16px;line-height:1;padding:0 4px;min-height:24px}
+.sysline{text-align:center;font-size:12px;opacity:.6;font-family:"Nanum Gothic Coding",monospace}
+.sysline.join{opacity:.85;color:#ffd98a}
+.crew{margin:0 0 10px}
+.crew h4{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between;gap:8px;opacity:.9}
+.crewrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px}
+.cchip{flex:none;display:grid;grid-template-columns:36px auto;gap:2px 8px;align-items:center;text-align:left;border:1px solid #2f4a35;background:rgba(157,255,181,.06);color:inherit;border-radius:12px;padding:6px 10px 6px 6px;min-height:48px;position:relative}
+.t-paper .cchip{border-color:#2f2e1f;background:rgba(255,255,255,.12)}
+.cchip .av{width:36px;height:36px;grid-row:1/3;border-width:1px;border-color:#3d6b47;color:#9dffb5}
+.cchip b{font-size:14px;line-height:1.1}
+.cchip small{font-size:11px;opacity:.75;line-height:1.1}
+.cchip.adm{border-color:#ffd166}
+.cchip.adm b::after{content:" ★";color:#ffd166;font-size:11px}
+.cchip .on{position:absolute;left:34px;top:4px;width:10px;height:10px;border-radius:50%;background:#555;border:2px solid #0d120e}
+.cchip.online .on{background:#3ddc6b;box-shadow:0 0 6px #3ddc6b}
+.rmeta .who{background:none;border:0;padding:0;color:inherit;font-weight:700;font-size:13px;text-decoration:underline dotted;text-underline-offset:3px;min-height:0;cursor:pointer}
+.rmeta .rk2{font-size:11px;opacity:.75}
+.rmeta .adm2{font-size:10px;font-weight:700;color:#1b1300;background:#ffd166;border-radius:3px;padding:0 4px}
+.idcard{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}
+.idcard .photo{width:96px}
+.idcard h3{border:0;margin:0 0 4px;padding:0}
+.idcard dl{grid-template-columns:5.5em minmax(0,1fr);margin:10px 0 0;font-size:14px}
+.quick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px 0 8px;padding-bottom:2px}
+.quick button{flex:none;border:1px dashed #3d6b47;background:transparent;color:inherit;border-radius:99px;padding:0 12px;min-height:36px;font-size:13px}
+.t-paper .quick button{border-color:#2f2e1f}
+.txrow{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px;align-items:center}
+#r_text{display:block;width:100%;height:96px}
+.txrow textarea,.t-paper .txrow textarea,.t-paper .ptt{width:96px;height:96px;border-radius:50%;border:4px solid #0b0f0c;background:radial-gradient(circle at 35% 30%,#ff7a7a,#c41818 60%,#7a0b0b);color:#fff;font-family:"Black Han Sans",sans-serif;font-size:20px;box-shadow:0 6px 0 #4a0707,0 10px 20px rgba(0,0,0,.5);align-self:center;transition:transform .08s,box-shadow .08s}
+.ptt:active,.ptt.down{transform:translateY(5px);box-shadow:0 1px 0 #4a0707,0 4px 10px rgba(0,0,0,.5)}
+.txopt{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.txopt label{display:flex;align-items:center;gap:6px;min-height:40px}
+.txopt input{width:18px;height:18px;accent-color:#9dffb5}
+.sos{border:2px solid #ff4d4d;color:#ff8a8a;background:rgba(255,77,77,.08);border-radius:10px;padding:0 14px;min-height:42px;font-weight:700}
+.t-paper .t-paper .t-paper .brief ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px;font-size:15px}
+.brief .stampy{display:inline-block;border:2px solid var(--acc);color:var(--acc);font-family:"Black Han Sans",sans-serif;padding:0 8px;transform:rotate(-4deg);margin-bottom:6px}
+</style>
+<section class="view" id="v-radio">
+  <div class="sec-h"><h2>클랜 무전실</h2><p>개인 코드로 들어온 요원끼리 주고받는 전술 무전망입니다.</p></div>
+  <div class="radio" id="radioBox">
+    <div class="rhead">
+      <div class="lcd mono"><span>CH 07 · 백지 전술망 · 암호화 ON</span><b id="freq">147.250</b><small>MHz</small></div>
+      <div class="meters">
+        <div class="sig" id="sig" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="lamp mono"><span class="led" id="led"></span><span id="rstate">대기</span></div>
+      </div>
+    </div>
+    <canvas id="wave" aria-hidden="true"></canvas>
+    <div class="rnote mono"><span>무전 보관: 최근 200개 · 7일 후 자동 삭제 · 관리자 삭제 가능</span><button type="button" id="briefAgain">이용 수칙</button></div>
+    <div class="crew"><h4><span>참여 요원 <span id="crewCount" class="mono"></span></span><span class="mono" style="opacity:.7">초록 점: 지금 무전실 접속 중 · 누르면 신분 확인</span></h4><div class="crewrow" id="crewRow"></div></div>
+    <div id="r-ch">
+      <div class="screen" id="screen"><canvas class="staticCv" id="staticCv" width="160" height="100" aria-hidden="true"></canvas><div class="rlog" id="radioLog" aria-live="polite"></div></div>
+      <div class="quick" id="quick"></div>
+      <div class="txrow"><textarea id="r_text" maxlength="290" rows="2" placeholder="무전 내용을 입력하세요 (Enter 송신)" aria-label="무전 내용"></textarea><button class="ptt" type="button" id="r_send">송신</button></div>
+      <div class="txopt"><label><input type="checkbox" id="r_over" checked> 끝에 "오버" 붙이기</label><button class="sos" type="button" id="r_sos">긴급 호출</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-ops">
+  <div class="sec-h"><h2>작전 게시판</h2><p>본부가 하달한 작전과 결과가 기록됩니다.</p></div>
+  <div class="board" id="opsList"></div>
+</section>
+
+<section class="view" id="v-rank">
+  <div class="sec-h"><h2>공적 순위</h2><p>작전 성공 보상과 특별 포상을 합산한 공적 포인트입니다.</p></div>
+  <div class="rank" id="rankList"></div>
+</section>
+
+<style>
+.hq-head{background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 22%,var(--panel)),var(--panel));border:1px solid var(--gold);border-radius:14px;padding:20px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.t-paper .hq-head{border-radius:2px}
+.hq-head h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(28px,6vw,40px);margin:0;line-height:1.05}
+.hq-head p{margin:4px 0 0;color:var(--dim);font-size:14px}
+.hq-head .tbtn{border-color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-family:"Nanum Gothic Coding",monospace;font-size:28px;line-height:1.1;color:var(--gold)}
+.stat span{font-size:13px;color:var(--dim)}
+.subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:6px 0 14px;padding-bottom:2px}
+.subnav button{flex:none;border:1px solid var(--line);background:transparent;border-radius:99px;padding:0 16px;min-height:42px;font-weight:700;font-size:14px}
+.subnav button.cur{background:var(--gold);color:#1b1300;border-color:var(--gold)}
+.pane{display:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.pane.cur{display:block}
+.t-paper .pane{border-radius:2px}
+.pane h3:first-child{margin-top:0}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.fg{grid-template-columns:minmax(0,1fr)}}
+.fg .full{grid-column:1/-1}
+label.f,.f{display:grid;gap:4px;font-size:13px;color:var(--dim);font-weight:700}
+.f input,.f select,.f textarea,.skillrow input{font-size:16px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;font-weight:400;width:100%}
+.f textarea{min-height:84px;resize:vertical}
+.f select:disabled{opacity:.55}
+.row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:0 14px 0 10px;min-height:42px;cursor:pointer;font-size:15px;color:var(--ink);font-weight:400}
+.checks input{width:18px;height:18px;accent-color:var(--gold)}
+.btn{border:2px solid var(--ink);background:transparent;border-radius:10px;padding:0 18px;min-height:48px;font-weight:700;font-size:15px}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:#1b1300}
+.btn.red{border-color:var(--acc);color:var(--acc)}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.jd{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.jd h4{margin:0 0 4px;font-size:18px}
+.jd .who{display:grid;gap:8px;margin-top:10px}
+.jd .who div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px dotted var(--line);padding-top:8px}
+.note{font-size:13px;color:var(--dim);margin-top:14px;line-height:1.5}
+.skillrow{display:grid;grid-template-columns:minmax(0,1fr) 5.5em;gap:8px}
+.lock{font-size:12px;color:var(--gold);font-weight:700}
+.log{display:grid;gap:0;max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.log div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;padding:8px 12px;border-bottom:1px dotted var(--line);font-size:14px}
+.log div span:first-child{color:var(--dim);font-size:12px}
+</style>
+<section class="view" id="v-hq">
+  <div class="hq-head">
+    <div><h2>관리자 본부</h2><p id="hqWho">접속자 확인 중</p></div>
+    <button class="tbtn" id="logout" type="button">본부 퇴장</button>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="subnav" id="subnav">
+    <button type="button" data-p="mission" class="cur">작전 하달</button>
+    <button type="button" data-p="judge">작전 판정</button>
+    <button type="button" data-p="agent">요원 관리</button>
+    <button type="button" data-p="code">비밀번호</button>
+    <button type="button" data-p="reward">훈장·포상</button>
+    <button type="button" data-p="order">비밀 지령</button>
+    <button type="button" data-p="spot">이 주의 요원</button>
+    <button type="button" data-p="notice">본부 공지</button>
+    <button type="button" data-p="log">활동 기록</button>
+  </div>
+
+  <div class="pane cur" id="p-mission">
+    <h3>새 작전 하달 <small>요원 파일과 작전 게시판에 바로 표시됩니다</small></h3>
+    <div class="fg">
+      <div class="f full">작전명
+        <div class="row"><input id="mi_title" placeholder="예: 오퍼레이션 한밤의 붕어빵" style="flex:3 1 220px" aria-label="작전명"><button class="btn sm" type="button" id="mi_rand" style="flex:1 1 110px">작전명 뽑기</button></div>
+      </div>
+      <label class="f full">지령 내용<textarea id="mi_brief" placeholder="요원에게 전달할 임무 내용을 적으세요"></textarea></label>
+      <div class="f full"><span>투입 요원</span><div class="checks" id="mi_to"></div></div>
+      <label class="f">난이도<select id="mi_level"><option value="1">★ 산책 수준</option><option value="2">★★ 쉬움</option><option value="3" selected>★★★ 보통</option><option value="4">★★★★ 어려움</option><option value="5">★★★★★ 전설급</option></select></label>
+      <label class="f">성공 보상 (공적 포인트)<input id="mi_reward" type="number" inputmode="numeric" value="30" min="0" step="5"></label>
+      <label class="f">작전 기한<input id="mi_due" type="date"></label>
+    </div>
+    <div class="btns"><button class="btn pri" type="button" id="mi_send">작전 하달</button></div>
+  </div>
+
+  <div class="pane" id="p-judge">
+    <h3>작전 판정 <small>성공 판정 시 보상 포인트가 자동 지급됩니다</small></h3>
+    <div id="judgeList"></div>
+  </div>
+
+  <div class="pane" id="p-agent">
+    <h3>요원 정보 수정</h3>
+    <div class="row"><label class="f" style="flex:3 1 200px">수정할 요원<select id="e_pick" class="agentSel"></select></label><button class="btn sm" type="button" id="e_open" style="flex:1 1 120px">파일 열람</button><button class="btn sm" type="button" id="e_prof" style="flex:1 1 120px">사진·프로필</button></div>
+    <div class="fg" style="margin-top:14px">
+      <label class="f">코드네임<input id="e_code"></label>
+      <label class="f">직책명<input id="e_rankName" placeholder="예: 정예요원"></label>
+      <label class="f">보안 등급<select id="e_rank"><option value="1">LEVEL 1</option><option value="2">LEVEL 2</option><option value="3">LEVEL 3</option><option value="4">LEVEL 4</option><option value="5">LEVEL 5</option></select></label>
+      <label class="f">소속 부서<input id="e_dept"></label>
+      <label class="f">요원 상태<select id="e_status"><option value="on">활동 중</option><option value="sleep">잠복 중 (휴면)</option><option value="mia">작전 중 실종 (MIA)</option></select></label>
+      <label class="f">입단일<input id="e_since" placeholder="예: 2024.05"></label>
+      <label class="f">상관 (조수인 경우)<select id="e_boss" class="agentSel" data-none="없음"></select></label>
+      <label class="f">관리자 권한 <span class="lock" id="tierLock"></span><select id="e_tier"><option value="">없음</option><option value="admin">관리자</option><option value="max">최고 관리자 (프리미엄 맥스)</option></select></label>
+      <label class="f full">위장 신분<input id="e_cover"></label>
+      <label class="f full">치명적 약점<input id="e_weak"></label>
+      <label class="f full">최근 목격<input id="e_seen"></label>
+      <label class="f full">기밀 정보 (관리자 화면에서만 열림)<input id="e_secret"></label>
+      <label class="f full">평가서<textarea id="e_review"></textarea></label>
+      <label class="f">평가서 작성자<input id="e_reviewer"></label>
+      <div class="f full"><span>능력치 (이름 · 0~100)</span>
+        <div style="display:grid;gap:8px">
+          <div class="skillrow"><input id="s0n" aria-label="능력치 1 이름"><input id="s0v" type="number" inputmode="numeric" min="0" max="100" aria-label="능력치 1 수치"></div>
+          <div class="skillrow"><input id="s1n" aria-label="능력치 2 이름"><input id="s1v" type="number" inputmode="numeric" min="0" max="100" aria-label="능력치 2 수치"></div>
+          <div class="skillrow"><input id="s2n" aria-label="능력치 3 이름"><input id="s2v" type="number" inputmode="numeric" min="0" max="100" aria-label="능력치 3 수치"></div>
+          <div class="skillrow"><input id="s3n" aria-label="능력치 4 이름"><input id="s3v" type="number" inputmode="numeric" min="0" max="100" aria-label="능력치 4 수치"></div>
+        </div>
+      </div>
+    </div>
+    <div class="btns">
+      <button class="btn pri" type="button" id="e_save">요원 파일 저장</button>
+      <button class="btn" type="button" id="e_up">승진 (+1 등급)</button>
+      <button class="btn" type="button" id="e_down">강등 (-1 등급)</button>
+      <button class="btn red" type="button" id="e_del">요원 제명</button>
+    </div>
+    <h3 style="margin-top:30px">신규 요원 등록</h3>
+    <div class="fg">
+      <label class="f">요원 번호 (3자리)<input id="n_no" inputmode="numeric" maxlength="3" placeholder="예: 015"></label>
+      <label class="f">코드네임<input id="n_code" placeholder="예: 번개"></label>
+      <label class="f">개인 비밀번호 (4~8자리 숫자)<input id="n_key" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>
+      <label class="f">상관 (조수로 등록할 때)<select id="n_boss" class="agentSel" data-none="없음"></select></label>
+    </div>
+    <div class="btns"><button class="btn pri" type="button" id="n_add">요원 등록</button></div>
+    <p class="note">조수로 등록하면 비밀번호 없이도 상관의 파일에 함께 표시됩니다.</p>
+  </div>
+
+  <div class="pane" id="p-code">
+    <h3>개인 코드 발급·재발급 <small>코드는 서버에 암호화되어 저장되고 아무도 원래 숫자를 볼 수 없습니다</small></h3>
+    <div class="row">
+      <label class="f">대상 요원<select id="c_agent" class="agentSel"></select></label>
+      <label class="f">새 비밀번호 (4~8자리 숫자)<input id="c_key" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>
+      <label class="f">한 번 더 입력<input id="c_key2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>
+    </div>
+    <div class="btns"><button class="btn pri" type="button" id="c_set">재발급</button><button class="btn red" type="button" id="c_clear">비밀번호 해제 (조수 전용)</button></div>
+    <p class="note">관리자는 일반 요원의 비밀번호만, 최고 관리자는 모든 요원의 비밀번호를 바꿀 수 있어요. 일반 요원이 비밀번호를 잊으면 여기서 새로 정해 주세요.</p>
+    <h3 style="margin-top:26px">비밀번호 현황</h3>
+    <div id="codeList"></div>
+  </div>
+
+  <div class="pane" id="p-reward">
+    <h3>훈장 수여</h3>
+    <div class="row">
+      <label class="f">받을 요원<select id="m_agent" class="agentSel"></select></label>
+      <label class="f">훈장 이름<input id="m_name" list="medalList" placeholder="예: 작전 MVP"></label>
+      <datalist id="medalList"><option value="작전 MVP"><option value="개근 요원"><option value="위기 해결사"><option value="최우수 잠복"><option value="분위기 메이커"><option value="신속 대응"><option value="간식 보급왕"><option value="최고의 조수"><option value="이 주의 요원"></datalist>
+      <button class="btn pri" type="button" id="m_give" style="flex:0 1 140px">훈장 수여</button>
+    </div>
+    <h3 style="margin-top:30px">특별 포상 / 감점</h3>
+    <div class="row">
+      <label class="f">대상<select id="b_agent" class="agentSel" data-all="전원"></select></label>
+      <label class="f">포인트 (감점은 마이너스)<input id="b_amt" type="number" inputmode="numeric" value="10" step="5"></label>
+      <label class="f">사유<input id="b_reason" placeholder="예: 단톡방 분위기 살림"></label>
+      <button class="btn pri" type="button" id="b_give" style="flex:0 1 140px">지급</button>
+    </div>
+    <h3 style="margin-top:30px">훈장 회수</h3>
+    <div class="row">
+      <label class="f">대상 요원<select id="r_agent" class="agentSel"></select></label>
+      <label class="f">회수할 훈장<select id="r_medal"></select></label>
+      <button class="btn red" type="button" id="r_take" style="flex:0 1 140px">회수</button>
+    </div>
+  </div>
+
+  <div class="pane" id="p-order">
+    <h3>비밀 지령 보내기 <small>받는 요원이 자기 비밀번호로 들어왔을 때만 보입니다</small></h3>
+    <div class="row">
+      <label class="f">받는 요원<select id="o_agent" class="agentSel" data-all="전원"></select></label>
+    </div>
+    <label class="f" style="margin-top:10px">지령 내용<textarea id="o_text" maxlength="300" placeholder="예: 내일 모임에 검은 옷을 입고 올 것. 이 지령은 읽은 즉시 잊을 것."></textarea></label>
+    <div class="btns"><button class="btn pri" type="button" id="o_send">지령 전송</button></div>
+    <h3 style="margin-top:26px">보낸 지령함</h3>
+    <div id="orderList"></div>
+  </div>
+
+  <div class="pane" id="p-spot">
+    <h3>이 주의 요원 <small>신원 확인 화면에 금빛 카드로 걸립니다</small></h3>
+    <div class="row">
+      <label class="f">요원<select id="sp_agent" class="agentSel"></select></label>
+      <label class="f" style="flex:2 1 220px">선정 이유<input id="sp_reason" maxlength="80" placeholder="예: 작전 3연속 성공, 간식 보급 공로"></label>
+    </div>
+    <div class="checks" style="margin-top:12px"><label><input type="checkbox" id="sp_medal" checked> '이 주의 요원' 훈장도 함께 수여</label><label><input type="checkbox" id="sp_bonus"> 보너스 20P 지급</label></div>
+    <div class="btns"><button class="btn pri" type="button" id="sp_set">선정 발표</button><button class="btn" type="button" id="sp_clear">카드 내리기</button></div>
+  </div>
+
+  <div class="pane" id="p-notice">
+    <h3>본부 공지 <small>모든 화면 상단 띠에 흐릅니다</small></h3>
+    <label class="f">공지 내용<textarea id="nt_text" placeholder="예: 이번 주 토요일 저녁 8시 전원 소집"></textarea></label>
+    <div class="checks" style="margin-top:12px"><label><input type="checkbox" id="nt_urgent"> 긴급 소집령 (빨간 경보로 표시)</label></div>
+    <div class="btns"><button class="btn pri" type="button" id="nt_save">공지 게시</button><button class="btn" type="button" id="nt_clear">공지 내리기</button></div>
+  </div>
+
+  <div class="pane" id="p-log">
+    <h3>본부 활동 기록 <small>최근 80건</small></h3>
+    <div class="log" id="logList"></div>
+    <h3 style="margin-top:26px">데이터 백업</h3>
+    <p class="note" style="margin-top:0">전체 요원·작전 데이터를 텍스트로 복사해 둘 수 있어요. 개인 코드는 들어 있지 않습니다.</p>
+    <div class="btns"><button class="btn" type="button" id="bk_copy">백업 복사하기</button></div>
+  </div>
+  <p class="note">관리자 본부의 모든 저장은 본부 서버가 관리자 코드로 들어온 사람인지 다시 확인한 뒤에만 처리됩니다. 출입증은 12시간 뒤 자동으로 만료돼요.</p>
+</section>
+
+<style>
+.foot{border-top:1px solid var(--line);margin-top:40px;padding:18px 0 40px;font-size:13px;color:var(--dim);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.t-paper .foot{color:#bca983;border-color:#6d5a44}
+</style>
+<div class="foot mono"><span>BJ-NET v5.1 · 백지 클랜 정보본부 제작</span><span>보안 등급: 대외비 · 무단 복제 시 총사령관 호출</span></div>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;z-index:50;display:none;place-items:center;text-align:center;padding:20px;background:rgba(0,0,0,.88)}
+.ov.on{display:grid}
+.scan{color:#8dffa8;font-family:"Nanum Gothic Coding",monospace}
+.fp{width:150px;height:180px;margin:0 auto 18px;position:relative}
+.fp svg{width:100%;height:100%}
+.fp::after{content:"";position:absolute;left:-10%;right:-10%;height:4px;background:#8dffa8;box-shadow:0 0 18px 4px #8dffa8;animation:sweep 1.1s ease-in-out infinite alternate}
+@keyframes sweep{from{top:0}to{top:100%}}
+#scanLog{min-height:7em;font-size:15px;line-height:1.8}
+.flash{font-family:"Black Han Sans",sans-serif;font-size:clamp(40px,11vw,84px);line-height:1;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.flash.g{color:#8dffa8;text-shadow:0 0 30px #8dffa8}.flash.r{color:#ff4d4d;text-shadow:0 0 30px #ff4d4d}.flash.y{color:#ffd166;text-shadow:0 0 30px #ffd166}
+#boomOv{background:rgba(120,0,0,.92);color:#fff}
+#boomOv.pulse{animation:pulse .5s infinite alternate}
+@keyframes pulse{to{background:rgba(200,0,0,.95)}}
+#boomNum{font-family:"Black Han Sans",sans-serif;font-size:clamp(90px,30vw,200px);line-height:1}
+#boomMsg{font-size:20px;max-width:24em;margin:10px auto 0}
+.modal{background:var(--panel);color:var(--ink);border:1px solid var(--gold);border-radius:14px;padding:22px;max-width:420px;width:100%;text-align:left}
+.modal h3{margin-top:0}
+.hold{display:grid;place-items:center;margin:16px auto 6px;width:130px;height:130px;border-radius:50%;border:3px solid var(--gold);background:conic-gradient(var(--gold) calc(var(--p,0)*1%),transparent 0);position:relative;color:var(--gold);touch-action:none;user-select:none}
+.hold::before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--panel)}
+.hold svg{position:relative;width:60px;height:72px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(160%);background:var(--acc);color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;z-index:70;transition:transform .3s;max-width:calc(100% - 32px);text-align:center}
+.toast.ok{background:#1f7a3a}
+.toast.on{transform:translateX(-50%) translateY(0)}
+</style>
+<div class="ov scan" id="scanOv" role="status">
+  <div>
+    <div class="fp"><svg viewBox="0 0 100 120" fill="none" stroke="#8dffa8" stroke-width="2.4" stroke-linecap="round">
+      <path d="M20 40a30 30 0 0 1 60 0v20"/><path d="M28 44a22 22 0 0 1 44 0v26"/><path d="M36 46a14 14 0 0 1 28 0v34"/><path d="M44 48a6 6 0 0 1 12 0v40"/>
+      <path d="M20 60v8a30 30 0 0 0 8 20"/><path d="M28 74a22 22 0 0 0 10 22"/><path d="M36 84a14 14 0 0 0 8 16"/><path d="M64 84v6a14 14 0 0 1-4 10"/><path d="M72 74v6a22 22 0 0 1-6 18"/><path d="M80 66a30 30 0 0 1-6 30"/>
+    </svg></div>
+    <div id="scanLog"></div>
+  </div>
+</div>
+<div class="ov" id="flashOv"><div id="flashTxt" class="flash"></div></div>
+<div class="ov" id="boomOv"><div><div id="boomNum">5</div><div id="boomMsg">이 파일은 곧 자동 파기됩니다</div></div></div>
+<div class="ov" id="authOv" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="modal">
+    <h3 id="authTitle">관리자 인증</h3>
+    <p id="authMsg" style="margin:0;color:var(--dim)">지문 센서를 길게 눌러 본부 출입을 승인하세요.</p>
+    <button class="hold" id="holdBtn" type="button" aria-label="길게 눌러 지문 인증"><svg viewBox="0 0 100 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M20 40a30 30 0 0 1 60 0v20"/><path d="M32 46a18 18 0 0 1 36 0v30"/><path d="M44 48a6 6 0 0 1 12 0v40"/><path d="M20 62a30 30 0 0 0 10 30"/><path d="M80 66a30 30 0 0 1-8 28"/></svg></button>
+    <div class="btns" style="justify-content:flex-end"><button class="btn sm" type="button" id="authCancel">취소</button></div>
+  </div>
+</div>
+<div class="ov" id="askOv" role="dialog" aria-modal="true" aria-labelledby="askTitle">
+  <div class="modal">
+    <h3 id="askTitle"></h3><p id="askBody" style="margin:0"></p>
+    <div class="btns" style="justify-content:flex-end"><button class="btn sm" type="button" id="askNo">취소</button><button class="btn sm red" type="button" id="askYes">확인</button></div>
+  </div>
+</div>
+<div class="ov" id="briefOv" role="dialog" aria-modal="true" aria-labelledby="briefTitle">
+  <div class="modal brief">
+    <span class="stampy">대외비</span>
+    <h3 id="briefTitle">클랜 무전실 이용 수칙</h3>
+    <p style="margin:0;color:var(--dim)">무전실에 처음 들어온 요원은 아래 수칙을 확인해야 합니다.</p>
+    <ul>
+      <li>무전실은 <b>개인 코드로 들어온 요원만</b> 듣고 말할 수 있어요. 보낸 사람 이름은 개인 코드로 자동 표시돼서 다른 사람 이름으로 보낼 수 없어요.</li>
+      <li>무전은 <b>최근 200개까지만</b> 보관되고, <b>7일이 지나면 자동으로 삭제</b>돼요.</li>
+      <li>관리자(<span id="briefAdmins">본부 관리자</span>)는 부적절한 무전을 <b>삭제</b>할 수 있어요.</li>
+      <li>무전은 2초에 한 번씩 보낼 수 있어요. <b>긴급 호출</b>은 모든 요원에게 경보가 울리니 꼭 필요할 때만 써 주세요.</li>
+    </ul>
+    <div class="btns" style="justify-content:flex-end"><button class="btn pri" type="button" id="briefOk">수칙 확인, 무전실 입장</button></div>
+  </div>
+</div>
+<div class="ov" id="idOv" role="dialog" aria-modal="true" aria-labelledby="idName">
+  <div class="modal"><div id="idBody"></div><div class="btns" style="justify-content:flex-end"><button class="btn sm" type="button" id="idClose">닫기</button></div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+{
+// ===== 본부 서버 설정: Supabase > Project Settings > API 에서 복사한 두 값을 넣으세요 =====
+const SB_URL = "https://pmdntrvjgkcoxephlmki.supabase.co";
+const SB_KEY = "sb_publishable_Subxtiyth7V61N4-_6tOpQ_M8uAwWgH";
+
+const STATUS = { on:["활동 중","st-on"], sleep:["잠복 중 (휴면)","st-sleep"], mia:["작전 중 실종 (MIA)","st-mia"] };
+const TIER = { max:"최고 관리자 · 프리미엄 맥스", admin:"관리자" };
+const OPNAMES = ["한밤의 붕어빵","침묵의 고양이","검은 우산","새벽 배송","마지막 떡볶이","보이지 않는 손님","얼음 커피","잠든 사자","주황 고무줄","유령 회의","금요일의 탈출","사라진 리모컨","황금 만두","조용한 편의점","달빛 산책","빨간 장갑","두 번째 우체통"];
+
+const S = { agents:{}, profiles:{}, missions:[], orders:[], keys:{}, board:{ text:"", urgent:false }, spot:null, log:[], live:false, me:null, admin:null, token:null, open:null };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clone = o => JSON.parse(JSON.stringify(o ?? null));
+const pad2 = n => String(n).padStart(2, "0");
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth()+1) + "-" + pad2(d.getDate()); };
+const stamp = () => { const d = new Date(); return (d.getMonth()+1) + "/" + d.getDate() + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()); };
+const nos = () => Object.keys(S.agents).sort();
+const nameOf = no => S.agents[no] ? S.agents[no].code : (no || "본부");
+const tierOf = no => (S.agents[no] && S.agents[no].tier) || "";
+const isMax = () => tierOf(S.admin) === "max";
+const assistantsOf = no => nos().filter(n => S.agents[n].boss === no);
+const canSee = no => !!S.admin || no === S.me || (S.agents[no] && S.agents[no].boss === S.me);
+const photoUrl = no => { const p = S.profiles[no]; return p && typeof p.photo === "string" && /^[\w\/.-]+$/.test(p.photo) ? SB_URL + "/storage/v1/object/public/photos/" + p.photo : ""; };
+const SIL = `<svg viewBox="0 0 80 100" fill="currentColor" aria-hidden="true"><path d="M10 34h60v5H10z"/><path d="M22 34c0-10 5-20 18-20s18 10 18 20z"/><ellipse cx="40" cy="48" rx="15" ry="16"/><rect x="26" y="44" width="12" height="6" rx="2" fill="var(--panel)"/><rect x="42" y="44" width="12" height="6" rx="2" fill="var(--panel)"/><path d="M8 100c2-22 14-32 32-32s30 10 32 32z"/><path d="M40 68l-7 12 7 20 7-20z" fill="var(--panel)"/></svg>`;
+const face = no => { const u = photoUrl(no); return u ? `<img src="${esc(u)}" alt="${esc(nameOf(no))} 요원 사진" loading="lazy">` : SIL; };
+
+// ----- 본부 서버 연결 -----
+const configured = /^https:\/\/.+/.test(SB_URL) && SB_KEY.length > 20;
+let pub = null, sb = null;
+function makeClients(){
+  if (!configured || !window.supabase) return;
+  const opt = h => ({ auth:{ persistSession:false, autoRefreshToken:false, detectSessionInUrl:false }, global:{ headers:h } });
+  if (!pub) pub = window.supabase.createClient(SB_URL, SB_KEY, opt({}));
+  sb = S.token ? window.supabase.createClient(SB_URL, SB_KEY, opt({ "x-agent-token": S.token })) : pub;
+}
+const fromAgent = r => ({ no:r.no, code:r.code, tier:r.tier || "", rank:r.rank, rankName:r.rank_name || "", dept:r.dept || "", status:r.status || "on", since:r.since || "", cover:r.cover || "", weak:r.weak || "", seen:r.seen || "", review:r.review || "", reviewer:r.reviewer || "", boss:r.boss || "", base:r.base || 0, bonus:r.bonus || 0, bonusLog:r.bonus_log || [], past:r.past || [], skills:r.skills || [], medals:r.medals || [], orders:[], secret:"" });
+const toAgent = a => ({ no:a.no, code:a.code, tier:a.tier || "", rank:Number(a.rank) || 1, rank_name:a.rankName || "", dept:a.dept || "", status:a.status || "on", since:a.since || "", cover:a.cover || "", weak:a.weak || "", seen:a.seen || "", review:a.review || "", reviewer:a.reviewer || "", boss:a.boss || "", base:Number(a.base) || 0, bonus:Number(a.bonus) || 0, bonus_log:a.bonusLog || [], past:a.past || [], skills:a.skills || [], medals:a.medals || [], updated_at:new Date().toISOString() });
+const fromMission = r => ({ id:r.id, title:r.title, brief:r.brief || "", to:r.to || [], level:r.level, reward:r.reward, due:r.due || "", status:r.status, results:r.results || {}, by:r.by_no || "", at:r.created_at || "" });
+const toMission = m => ({ id:m.id, title:m.title, brief:m.brief || "", to:m.to || [], level:Number(m.level) || 1, reward:Number(m.reward) || 0, due:m.due || "", status:m.status || "진행 중", results:m.results || {}, by_no:m.by || "" });
+
+let loading = null, loadAgain = false;
+async function loadAll(){
+  if (!sb) return;
+  if (loading) { loadAgain = true; return loading; }
+  loading = (async () => {
+    try {
+      const q = [sb.from("agents").select("*"), sb.from("profiles").select("*"), sb.from("missions").select("*"), sb.from("board").select("*")];
+      if (S.token) q.push(sb.from("orders").select("*").order("created_at"));
+      if (S.admin) { q.push(sb.from("agent_secrets").select("*")); q.push(sb.rpc("key_status")); }
+      const r = await Promise.all(q);
+      if (r[0].error) throw r[0].error;
+      const ag = {}; r[0].data.forEach(x => ag[x.no] = fromAgent(x));
+      const pr = {}; (r[1].data || []).forEach(x => pr[x.no] = x);
+      S.missions = (r[2].data || []).map(fromMission);
+      const bd = {}; (r[3].data || []).forEach(x => bd[x.id] = x.data || {});
+      S.board = bd.notice && bd.notice.text !== undefined ? bd.notice : { text:"", urgent:false };
+      S.spot = bd.spot && bd.spot.no ? bd.spot : null;
+      S.log = (bd.log && bd.log.items) || [];
+      let i = 4;
+      S.orders = S.token ? (r[i++].data || []) : [];
+      S.orders.forEach(o => { if (ag[o.to_no]) ag[o.to_no].orders.push({ id:o.id, text:o.text, by:o.by_no, date:String(o.created_at || "").slice(0,10), at:o.created_at }); });
+      if (S.admin) {
+        (r[i++].data || []).forEach(x => { if (ag[x.no]) ag[x.no].secret = x.secret || ""; });
+        S.keys = {}; (r[i++].data || []).forEach(x => S.keys[x.no] = !!x.has_key);
+      }
+      S.agents = ag; S.profiles = pr; S.live = true; setNet("on");
+      refresh();
+    } catch(e) { setNet("off"); }
+  })();
+  await loading; loading = null;
+  if (loadAgain) { loadAgain = false; return loadAll(); }
+}
+let loadT = null;
+const scheduleLoad = (ms = 250) => { clearTimeout(loadT); loadT = setTimeout(loadAll, ms); };
+
+const ERR = { max_only:"최고 관리자만 할 수 있어요", not_admin:"관리자 출입증이 만료됐어요. 개인 코드로 다시 들어와 주세요", duplicate:"다른 요원과 같은 코드예요. 다른 번호로 정하세요", bad_code:"코드는 4~8자리 숫자로 정해 주세요", no_agent:"없는 요원이에요", assistant_only:"코드 해제는 상관이 있는 조수만 할 수 있어요" };
+function errMsg(e){
+  const m = String((e && (e.message || e.details)) || "");
+  for (const k in ERR) if (m.includes(k)) return ERR[k];
+  if (/row-level security|permission denied|42501/i.test(m) || (e && e.code === "42501")) return "권한이 없거나 출입증이 만료됐어요. 개인 코드로 다시 들어와 주세요";
+  if (/Failed to fetch|NetworkError/i.test(m)) return "본부 서버에 연결할 수 없어요";
+  return "저장 실패: " + m.slice(0, 80);
+}
+async function run(promise, okMsg){
+  if (!sb) { toast("본부 서버가 설정되지 않았어요"); return false; }
+  try {
+    const { error } = await promise;
+    if (error) throw error;
+    if (okMsg) { toast(okMsg, true); chord([660,880,1100],.07); }
+    scheduleLoad();
+    return true;
+  } catch(e) { toast(errMsg(e)); beep(200,.25,"sawtooth",.05); return false; }
+}
+async function saveAgent(no, a, msg){
+  const ok = await run(sb.from("agents").upsert(toAgent(Object.assign(clone(a), { no }))), msg);
+  if (ok) {
+    if (S.admin && typeof a.secret === "string" && a.secret !== (S.agents[no] && S.agents[no].secret)) await run(sb.from("agent_secrets").upsert({ no, secret:a.secret }));
+    S.agents[no] = Object.assign(clone(a), { no, orders:(S.agents[no] && S.agents[no].orders) || [] }); refresh();
+  }
+  return ok;
+}
+const saveBoard = (id, data, msg) => run(sb.from("board").upsert({ id, data, updated_at:new Date().toISOString() }), msg);
+const saveMission = (m, msg) => run(sb.from("missions").upsert(toMission(m)), msg);
+let logBusy = Promise.resolve();
+function logAct(text){
+  logBusy = logBusy.then(async () => {
+    if (!sb || !S.admin) return;
+    const items = [...(S.log || []), { t:text, by:S.admin || S.me || "", at:stamp() }].slice(-80);
+    const { error } = await sb.from("board").upsert({ id:"log", data:{ items }, updated_at:new Date().toISOString() });
+    if (!error) S.log = items;
+  }).catch(() => {});
+}
+
+// ----- 소리 -----
+let ac = null, muted = false;
+function beep(f=880, d=.08, type="square", vol=.05, delay=0){
+  if (muted) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02);
+  } catch(e) {}
+}
+const chord = (fs, gap=.09) => fs.forEach((f,i) => beep(f, .16, "triangle", .06, i*gap));
+
+function toast(msg, ok){ const t = $("#toast"); t.textContent = msg; t.className = "toast on" + (ok ? " ok" : ""); clearTimeout(toast.h); toast.h = setTimeout(() => t.className = "toast" + (ok ? " ok" : ""), 3000); }
+function ask(title, body, yes="확인"){
+  return new Promise(res => {
+    $("#askTitle").textContent = title; $("#askBody").textContent = body; $("#askYes").textContent = yes;
+    $("#askOv").classList.add("on"); $("#askYes").focus();
+    const done = v => { $("#askOv").classList.remove("on"); $("#askYes").onclick = $("#askNo").onclick = null; res(v); };
+    $("#askYes").onclick = () => done(true); $("#askNo").onclick = () => done(false);
+  });
+}
+async function flash(txt, cls){ $("#flashTxt").textContent = txt; $("#flashTxt").className = "flash " + cls; $("#flashOv").classList.add("on"); await sleep(1050); $("#flashOv").classList.remove("on"); }
+
+// ----- 디지털 비 (터미널 배경) -----
+{
+  const cv = $("#rain"), cx = cv.getContext("2d"), chars = "01ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ백지BJ";
+  let cols = [], fs = 16, last = 0;
+  const size = () => { cv.width = innerWidth; cv.height = innerHeight; cols = Array(Math.ceil(cv.width / fs)).fill(0).map(() => Math.random() * cv.height / fs); };
+  size(); addEventListener("resize", size);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const draw = t => {
+    requestAnimationFrame(draw);
+    if (still || t - last < 70 || !document.body.classList.contains("t-term")) return; last = t;
+    cx.fillStyle = "rgba(4,9,4,.18)"; cx.fillRect(0, 0, cv.width, cv.height);
+    cx.fillStyle = "#8dffa8"; cx.font = fs + "px monospace";
+    cols.forEach((y, i) => { cx.fillText(chars[Math.floor(Math.random() * chars.length)], i * fs, y * fs); cols[i] = y * fs > cv.height && Math.random() > .975 ? 0 : y + 1; });
+  };
+  requestAnimationFrame(draw);
+}
+
+// ----- 계산 -----
+function record(no){
+  const a = S.agents[no], list = (a.past || []).map(([t,r]) => ({ t, r }));
+  S.missions.forEach(m => { const r = m.results && m.results[no]; if (r) list.push({ t:m.title, r }); });
+  return list;
+}
+function points(no){
+  const a = S.agents[no]; let p = (Number(a.base)||0) + (Number(a.bonus)||0);
+  S.missions.forEach(m => { if (m.results && m.results[no] === "성공") p += Number(m.reward) || 0; });
+  return p;
+}
+const openFor = no => S.missions.filter(m => m.status !== "완료" && (m.to||[]).includes(no) && !(m.results && m.results[no]));
+
+// ----- 헤더 -----
+setInterval(() => { const d = new Date(); $("#clock").textContent = pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds()); }, 1000);
+function setNet(state){
+  $("#netDot").className = "dot " + (state === "on" ? "on" : state === "off" ? "off" : "");
+  $("#netTxt").textContent = { on:"본부 서버 연결됨", off:"본부 서버 연결 실패", slow:"본부 응답 지연 중", wait:"본부 연결 중", none:"본부 서버 미설정" }[state];
+}
+function renderTicker(){
+  const t = $("#ticker"), b = S.board;
+  t.classList.toggle("urgent", !!(b.text && b.urgent));
+  $("#tickTxt").textContent = b.text ? (b.urgent ? "긴급 소집령 ── " : "본부 공지 ── ") + b.text + (b.by ? "  (" + nameOf(b.by) + ")" : "") : "본부 공지 없음 ── 오늘도 평화로운 첩보 활동 되십시오 ── 개인 코드로 자신의 기밀 파일을 열람하세요";
+}
+function renderWho(){
+  $("#whoTxt").textContent = S.admin ? `접속: ${nameOf(S.admin)} (${TIER[tierOf(S.admin)] || "관리자"})` : S.me ? `접속: ${nameOf(S.me)} 요원` : "접속: 신원 미확인";
+  $("#meTab").classList.toggle("hide", !S.me);
+  $("#radioTab").classList.toggle("hide", !S.me);
+  $("#hqTab").classList.toggle("hide", !S.admin);
+}
+
+// ----- 부팅 문구 -----
+(async () => {
+  const lines = ["> BJ-NET 보안 서버 접속 중...", "> 암호화 채널 연결 완료", "> 위성 3기 추적 중", "> 상태: <b>요원 대기 중</b>"];
+  const el = $("#boot"); let html = "";
+  for (const line of lines) {
+    for (let i = 1; i <= line.length; i++) {
+      if (line[i-1] === "<") i = line.indexOf(">", i) + 1;
+      el.innerHTML = html + line.slice(0, i) + '<span class="cursor"></span>';
+      await sleep(16);
+    }
+    html += line + "\n";
+  }
+  el.innerHTML = html.trimEnd() + '<span class="cursor"></span>';
+})();
+
+// ----- 신원 확인 -----
+const input = $("#agentNo");
+$("#pad").innerHTML = ["1","2","3","4","5","6","7","8","9","지움","0","←"].map(k => `<button type="button" data-k="${k}" aria-label="${k}">${k}</button>`).join("");
+$("#pad").addEventListener("click", e => {
+  const k = e.target.closest("button")?.dataset.k; if (!k) return;
+  beep(1200, .04, "square", .03);
+  if (k === "지움") input.value = ""; else if (k === "←") input.value = input.value.slice(0, -1); else if (input.value.length < 8) input.value += k;
+});
+input.addEventListener("input", () => { input.value = input.value.replace(/\D/g, "").slice(0, 8); });
+$("#form").addEventListener("submit", e => { e.preventDefault(); lookup(); });
+
+let busy = false;
+async function lookup(){
+  if (busy) return;
+  const raw = input.value.replace(/\D/g, "");
+  if (!raw) { const c = $("#console"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); beep(200,.2,"sawtooth",.05); toast("개인 코드를 입력해야 신원을 확인할 수 있습니다"); return; }
+  if (!pub) { toast("본부 서버가 아직 설정되지 않았어요"); return; }
+  busy = true; input.value = "";
+  const log = $("#scanLog"), steps = ["개인 코드 접수 ••••••", "지문 대조 중...", "홍채 스캔 중...", "간식 취향 분석 중...", "최종 판정 중..."];
+  log.innerHTML = ""; $("#scanOv").classList.add("on");
+  const req = pub.rpc("agent_login", { p_code: raw });
+  for (let i = 0; i < steps.length; i++) { log.innerHTML += esc(steps[i]) + "<br>"; beep(600 + i*120, .06, "square", .04); await sleep(360); }
+  let res = null;
+  try { const { data, error } = await req; if (error) throw error; res = data; } catch(e) { $("#scanOv").classList.remove("on"); toast("본부 서버에 연결할 수 없어요"); busy = false; return; }
+  $("#scanOv").classList.remove("on");
+  if (res && res.error === "locked") { toast("틀린 시도가 너무 많아 잠시 잠겼어요. 1분 뒤 다시 시도하세요"); await flash("SYSTEM LOCKED", "r"); busy = false; return; }
+  if (res && res.token) {
+    S.token = res.token; S.me = res.no; S.admin = null;
+    try { sessionStorage.setItem("bj-token", res.token); sessionStorage.setItem("bj-me", res.no); sessionStorage.removeItem("bj-admin"); } catch(e) {}
+    makeClients(); resetRadio(); await loadAll(); loadRadio();
+    renderWho(); chord([523,659,784,1046]);
+    await flash(tierOf(S.me) ? "WELCOME, COMMANDER" : "ACCESS GRANTED", tierOf(S.me) ? "y" : "g");
+    showFile(S.me, true);
+  } else { for (let i = 0; i < 4; i++) beep(i % 2 ? 300 : 220, .22, "sawtooth", .06, i*.24); await flash("ACCESS DENIED", "r"); showDenied(); }
+  busy = false;
+}
+
+function subCard(n){
+  const a = S.agents[n], p = S.profiles[n] || {}, run = openFor(n).length;
+  return `<div class="sub"><div class="av">${face(n)}</div><div>
+    <small class="mono">전담 조수 · No.${esc(n)}</small><b>${esc(a.code)}</b>
+    <small>LEVEL ${Number(a.rank)||1} ${esc(a.rankName)} · 공적 ${points(n)}P · 진행 중 작전 ${run}건</small>
+    ${p.motto ? `<div style="margin-top:4px">"${esc(p.motto)}"</div>` : ""}
+    <div class="btns"><button class="btn sm" type="button" data-go="${esc(n)}">조수 파일 열기</button><button class="btn sm" type="button" data-prof="${esc(n)}">조수 프로필 꾸미기</button></div>
+  </div></div>`;
+}
+
+function showFile(no, anim){
+  const a = S.agents[no];
+  if (!a || !canSee(no)) { $("#result").innerHTML = ""; S.open = null; return; }
+  S.open = no;
+  const p = S.profiles[no] || {};
+  const [stTxt, stCls] = STATUS[a.status] || STATUS.on;
+  const rec = record(no), run = openFor(no), isAdmin = !!S.admin, mine = no === S.me || a.boss === S.me;
+  const subs = assistantsOf(no), rank = Math.max(1, Math.min(5, Number(a.rank) || 1));
+  const orders = (a.orders || []).slice().reverse();
+  $("#result").innerHTML = `
+  <article class="file${anim ? " anim" : ""}">
+    <svg class="clip" viewBox="0 0 26 64" fill="none" stroke="#8a8f96" stroke-width="3"><path d="M8 18V8a5 5 0 0 1 10 0v40a8 8 0 0 1-16 0V14"/></svg>
+    <div class="docno mono"><span>문서번호 BJ-${new Date().getFullYear()}-${esc(no)}</span><span>${isAdmin && no !== S.me ? "관리자 열람" : "본인 열람"} · 영구 보존</span></div>
+    <div class="stamp">TOP SECRET</div>
+    <div>${a.tier ? `<span class="ribbon">${esc(TIER[a.tier] || "관리자")}</span>` : ""}
+    <div class="fhead">
+      <div class="photo${a.tier === "max" ? " max" : ""}">${face(no)}<span class="scanl"></span></div>
+      <div>
+        <div class="fno mono">요원 번호 No.${esc(no)}</div>
+        <h2>${esc(a.code)}</h2>
+        <div class="lv mono">LEVEL ${rank} <i>${"★".repeat(rank)}</i> · ${esc(a.rankName)}</div>
+        <span class="st ${stCls}">${esc(stTxt)}</span><span class="pts mono">공적 ${points(no)}P</span>
+      </div>
+    </div>
+    ${p.motto ? `<div class="motto">${esc(p.motto)}<small>요원 본인의 한마디</small></div>` : ""}</div>
+    <div>
+      <dl>
+        <dt>소속 부서</dt><dd>${esc(a.dept)}</dd>
+        <dt>입단일</dt><dd>${esc(a.since)}</dd>
+        <dt>위장 신분</dt><dd>${esc(a.cover)}</dd>
+        <dt>치명적 약점</dt><dd>${esc(a.weak)}</dd>
+        <dt>최근 목격</dt><dd>${esc(a.seen)}</dd>
+        ${p.likes ? `<dt>좋아하는 것</dt><dd>${esc(p.likes)}</dd>` : ""}
+        ${p.talent ? `<dt>특기</dt><dd>${esc(p.talent)}</dd>` : ""}
+        ${a.boss && S.agents[a.boss] ? `<dt>상관</dt><dd>${esc(nameOf(a.boss))} 요원의 조수</dd>` : ""}
+      </dl>
+      ${p.intro ? `<p style="margin:16px 0 0">${esc(p.intro)}</p>` : ""}
+      ${subs.map(subCard).join("")}
+    </div>
+    ${orders.length ? `<div><h3>비밀 지령함 <small>${orders.length}건</small></h3><div class="orders">${orders.map(o => `<div class="order">${esc(o.text)}<small>${esc(o.date)} · 발신 ${esc(nameOf(o.by))}</small></div>`).join("")}</div></div>` : ""}
+    <div><h3>수행 중인 작전 <small>${run.length}건</small></h3>${run.length ? run.map(m => `<div class="mis"><span>${esc(m.title)}<em>기한 ${esc(m.due || "없음")} · 보상 ${Number(m.reward)||0}P · <span class="stars">${"★".repeat(Number(m.level)||1)}</span>${m.brief ? " · " + esc(m.brief) : ""}</em></span><span class="tag run">진행 중</span></div>`).join("") : `<div class="empty">지금은 대기 중입니다. 본부의 지령을 기다리세요.</div>`}</div>
+    <div><h3>능력치</h3>${(a.skills||[]).filter(s => s && s[0]).map(([n,v]) => `<div class="bar"><div>${esc(n)}</div><span><i data-w="${Math.max(0,Math.min(100,Number(v)||0))}"></i></span><b class="mono">${Number(v)||0}</b></div>`).join("")}</div>
+    <div><h3>임무 기록 <small>성공 ${rec.filter(r => r.r === "성공").length} · 실패 ${rec.filter(r => r.r !== "성공").length}</small></h3>${rec.length ? rec.slice().reverse().map(r => `<div class="mis"><span>${esc(r.t)}</span><span class="tag ${r.r === "성공" ? "ok" : "no"}">${esc(r.r)}</span></div>`).join("") : `<div class="empty">아직 기록이 없습니다.</div>`}</div>
+    <div><h3>훈장</h3><div class="medals">${(a.medals||[]).length ? a.medals.map(m => `<span class="medal">${esc(m)}</span>`).join("") : `<span class="empty">아직 받은 훈장이 없습니다.</span>`}</div>
+      ${(a.bonusLog||[]).length ? `<h3>특별 포상 기록</h3>${a.bonusLog.slice().reverse().map(b => `<div class="mis"><span>${esc(b.reason)}<em>${esc(b.date)} · ${esc(nameOf(b.by))}</em></span><span class="tag ${Number(b.amt) >= 0 ? "ok" : "no"}">${Number(b.amt) >= 0 ? "+" : ""}${Number(b.amt)}P</span></div>`).join("")}` : ""}</div>
+    <div><h3>평가서</h3><blockquote>${esc(a.review)}<footer>작성: ${esc(a.reviewer)}</footer></blockquote>
+      <div class="redact">기밀 정보: <button class="blk${isAdmin ? " open" : ""}" type="button" id="blk" aria-label="기밀 정보">${isAdmin ? esc(a.secret || "기록 없음") : "██████████"}</button></div>
+      <div class="sign"><span>본부 인사위원회 확인필</span><i>백지</i></div>
+    </div>
+    <div class="acts">
+      ${a.tier && no === S.me && !S.admin ? `<button type="button" class="gold" id="enterHq">관리자 본부 입장</button>` : ""}
+      ${S.admin ? `<button type="button" class="gold" id="editThis">이 요원 수정하기</button>` : ""}
+      ${mine || isAdmin ? `<button type="button" data-prof="${esc(no)}">프로필·사진 꾸미기</button>` : ""}
+      ${no === S.me ? `<button type="button" id="toRadio">무전실 입장</button>` : ""}
+      <button type="button" id="lock">잠그고 나가기</button>
+      <button type="button" class="boom" id="boom">이 파일 파기하기</button>
+    </div>
+  </article>`;
+  setTimeout(() => document.querySelectorAll(".bar i").forEach(i => i.style.width = i.dataset.w + "%"), anim ? 500 : 0);
+  let tries = 0;
+  $("#blk").addEventListener("click", e => {
+    if (S.admin) return;
+    tries++; beep(180,.15,"sawtooth",.05);
+    const b = e.currentTarget; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+    toast(["보안 등급 부족. 관리자만 열람 가능합니다", "관리자 권한이 필요합니다", "그래도 누르시는군요", "더 누르면 총사령관에게 보고합니다", "보고 완료. 총사령관이 웃었습니다"][Math.min(tries, 5) - 1]);
+  });
+  document.querySelectorAll("#result [data-go]").forEach(b => b.addEventListener("click", () => showFile(b.dataset.go, true)));
+  document.querySelectorAll("#result [data-prof]").forEach(b => b.addEventListener("click", () => openProfile(b.dataset.prof)));
+  $("#lock").addEventListener("click", lockOut);
+  $("#toRadio")?.addEventListener("click", () => go("radio"));
+  $("#boom").addEventListener("click", selfDestruct);
+  $("#enterHq")?.addEventListener("click", () => startAuth(no));
+  $("#editThis")?.addEventListener("click", () => { go("hq"); pane("agent"); $("#e_pick").value = no; loadAgentForm(); });
+  if (anim) $("#result").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+
+async function lockOut(){
+  try { if (sb && S.token) await sb.rpc("agent_logout"); } catch(e) {}
+  S.me = null; S.admin = null; S.open = null; S.token = null; S.orders = []; S.keys = {}; resetRadio();
+  try { ["bj-token","bj-me","bj-admin"].forEach(k => sessionStorage.removeItem(k)); } catch(e) {}
+  makeClients(); scheduleLoad(0);
+  $("#result").innerHTML = ""; renderWho(); go("lookup"); window.scrollTo({ top:0, behavior:"smooth" });
+  toast("파일을 잠갔습니다. 안전하게 퇴근하세요", true); chord([784,523], .12);
+}
+
+async function showDenied(){
+  S.open = null;
+  $("#result").innerHTML = `<div class="denied mono"><h2>ACCESS DENIED</h2><div id="dlog"></div></div>`;
+  $("#result").scrollIntoView({ behavior:"smooth", block:"start" });
+  const lines = ["경고: 등록되지 않은 코드", "침입자 감지!", "위치 추적 중... 23%", "위치 추적 중... 61%", "위치 추적 중... 99%", "...추적 실패. 본부 와이파이가 너무 느립니다.", "이번만 봐 드립니다. 코드를 다시 확인하세요."];
+  const d = $("#dlog");
+  for (const [i, l] of lines.entries()) { d.insertAdjacentHTML("beforeend", `<p>&gt; ${l}</p>`); beep(i < 5 ? 440 : 260, .08, "square", .04); await sleep(i >= 2 && i <= 4 ? 600 : 380); }
+  d.insertAdjacentHTML("afterend", `<div class="acts"><button type="button" id="retry">다시 시도하기</button></div>`);
+  $("#retry").addEventListener("click", () => { window.scrollTo({ top:0, behavior:"smooth" }); input.focus({ preventScroll:true }); });
+}
+
+async function selfDestruct(){
+  const ov = $("#boomOv"), num = $("#boomNum"), msg = $("#boomMsg");
+  msg.textContent = "이 파일은 곧 자동 파기됩니다"; ov.classList.add("on", "pulse");
+  for (let n = 5; n >= 1; n--) { num.textContent = n; beep(n === 1 ? 1400 : 900, .15, "square", .07); await sleep(900); }
+  num.textContent = "…"; ov.classList.remove("pulse"); msg.textContent = ""; await sleep(900);
+  num.textContent = "농담"; msg.textContent = "파일은 무사합니다. 총사령관님이 파기 버튼은 장식용이라고 하셨어요.";
+  chord([784,659,523], .15); await sleep(2400); ov.classList.remove("on");
+}
+
+// ----- 이 주의 요원 / 게시판 / 순위 -----
+function renderSpot(){
+  const s = S.spot, a = s && S.agents[s.no];
+  $("#spotBox").innerHTML = a ? `<div class="spot"><div class="av">${face(s.no)}</div><div><span class="lab">이 주의 요원</span><b>${esc(a.code)}</b><p>${esc(s.reason || "")}</p></div></div>` : "";
+}
+function renderOps(){
+  const list = S.missions.slice().sort((a,b) => (a.status === "완료") - (b.status === "완료") || String(b.at||"").localeCompare(String(a.at||"")));
+  $("#opsList").innerHTML = list.length ? list.map(m => `
+    <article class="op${m.status === "완료" ? " done" : ""}">
+      <span class="badge">${m.status === "완료" ? "작전 종료" : "진행 중"}</span>
+      <h4>${esc(m.title)}</h4>
+      <div class="meta mono"><span>난이도 <span class="stars">${"★".repeat(Number(m.level)||1)}</span></span><span>보상 <b>${Number(m.reward)||0}P</b></span><span>기한 ${esc(m.due || "없음")}</span><span>하달 ${esc(nameOf(m.by))}</span></div>
+      ${m.brief ? `<p>${esc(m.brief)}</p>` : ""}
+      <div class="to">${(m.to||[]).map(n => { const r = m.results && m.results[n]; return `<span class="${r === "성공" ? "ok" : r ? "no" : ""}">${esc(nameOf(n))}${r ? " · " + esc(r) : ""}</span>`; }).join("")}</div>
+    </article>`).join("") : `<div class="op"><h4>하달된 작전이 없습니다</h4><p class="empty">관리자가 작전을 하달하면 여기에 표시됩니다.</p></div>`;
+}
+function renderRank(){
+  const arr = nos().map(n => ({ n, p: points(n) })).sort((a,b) => b.p - a.p), max = Math.max(1, ...arr.map(x => x.p));
+  $("#rankList").innerHTML = arr.length ? arr.map((x, i) => { const a = S.agents[x.n], p = S.profiles[x.n] || {}; return `
+    <div class="rk"><div class="n">${i+1}</div><div class="av">${face(x.n)}</div><div><b>${esc(a.code)}</b><small>${esc(a.rankName)} · 훈장 ${(a.medals||[]).length}개${p.motto ? " · " + esc(p.motto) : ""}</small><div class="track"><i style="width:${Math.max(2, x.p / max * 100)}%"></i></div></div><div class="p">${x.p}P</div></div>`; }).join("") : `<p class="empty">본부 서버에서 명단을 불러오는 중입니다.</p>`;
+}
+
+// ----- 화면 전환 -----
+function go(v){
+  if (v === "hq" && !S.admin) v = "lookup";
+  if ((v === "me" || v === "radio") && !S.me) v = "lookup";
+  if (!$("#v-" + v)?.classList.contains("cur")) window.scrollTo(0, 0);
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("cur", s.id === "v-" + v));
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("cur", a.dataset.v === v));
+  try { if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v); } catch(e) {}
+  if (v === "me") fillProfileWho();
+  if (v === "radio") enterRadio();
+}
+addEventListener("hashchange", () => go((location.hash || "#lookup").slice(1)));
+
+// ----- 내 프로필 -----
+function fillProfileWho(keep){
+  const sel = $("#p_who"), list = S.admin ? nos() : [S.me, ...assistantsOf(S.me)].filter(Boolean);
+  const v = keep || sel.value || S.me || list[0];
+  sel.innerHTML = list.map(n => `<option value="${esc(n)}">${esc(nameOf(n))}${n === S.me ? " (나)" : S.agents[n]?.boss === S.me ? " (내 조수)" : ""}</option>`).join("");
+  sel.value = list.includes(v) ? v : list[0] || "";
+  $("#pWhoWrap").classList.toggle("hide", list.length < 2);
+  loadProfileForm();
+}
+function loadProfileForm(){
+  const n = $("#p_who").value, p = S.profiles[n] || {};
+  ["motto","likes","talent","intro"].forEach(k => $("#p_" + k).value = p[k] || "");
+  $("#p_prev").innerHTML = face(n) + '<span class="scanl"></span>';
+  $("#p_rm").classList.toggle("hide", !p.photo);
+  $("#p_upnote").textContent = "사진은 자동으로 줄여서 올라가요";
+  loadProfileForm.n = n;
+}
+$("#p_who").addEventListener("change", loadProfileForm);
+function openProfile(n){ go("me"); fillProfileWho(n); }
+async function saveProfile(n, patch, msg){
+  const base = S.profiles[n] || {};
+  const row = { no:n, photo:base.photo || "", motto:base.motto || "", likes:base.likes || "", talent:base.talent || "", intro:base.intro || "", ...patch, updated_at:new Date().toISOString() };
+  if (await run(sb.from("profiles").upsert(row), msg)) { S.profiles[n] = row; refresh(); return true; }
+  return false;
+}
+$("#p_save").addEventListener("click", async () => {
+  const n = $("#p_who").value; if (!n) return;
+  const patch = {}; ["motto","likes","talent","intro"].forEach(k => patch[k] = $("#p_" + k).value.trim());
+  if (await saveProfile(n, patch, `${nameOf(n)} 요원 프로필이 저장되었습니다`)) logAct(`${nameOf(n)} 프로필 수정`);
+});
+$("#p_view").addEventListener("click", () => { const n = $("#p_who").value; go("lookup"); showFile(n, true); });
+async function shrink(file){
+  const bmp = await createImageBitmap(file), m = 720, r = Math.min(1, m / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * r); c.height = Math.round(bmp.height * r);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise(res => c.toBlob(b => res(b), "image/jpeg", .86));
+}
+async function upload(file){
+  const n = $("#p_who").value; if (!n || !file) return;
+  if (!sb) return toast("본부 서버가 설정되지 않았어요");
+  if (!/^image\//.test(file.type)) return toast("사진 파일만 올릴 수 있어요");
+  $("#p_upnote").textContent = "사진 전송 중... 요원 얼굴 분석 중...";
+  try {
+    let blob = file; try { blob = await shrink(file) || file; } catch(e) {}
+    if (blob.size > 3 * 1024 * 1024) throw new Error("사진이 너무 커요 (3MB 이하)");
+    const path = n + "/" + Date.now().toString(36) + ".jpg";
+    const { error } = await sb.storage.from("photos").upload(path, blob, { contentType:"image/jpeg", upsert:false });
+    if (error) throw error;
+    if (await saveProfile(n, { photo:path }, "사진이 등록되었습니다")) { logAct(`${nameOf(n)} 사진 변경`); flash("PHOTO UPDATED", "g"); }
+  } catch(e) { toast(e && e.message ? "사진 업로드 실패: " + String(e.message).slice(0, 60) : "사진을 올리지 못했어요"); }
+  loadProfileForm();
+}
+$("#p_file").addEventListener("change", e => { upload(e.target.files[0]); e.target.value = ""; });
+const drop = $("#p_drop");
+["dragenter","dragover"].forEach(x => drop.addEventListener(x, e => { e.preventDefault(); drop.classList.add("drag"); }));
+["dragleave","drop"].forEach(x => drop.addEventListener(x, () => drop.classList.remove("drag")));
+drop.addEventListener("drop", e => { e.preventDefault(); upload(e.dataTransfer.files[0]); });
+$("#p_rm").addEventListener("click", async () => {
+  const n = $("#p_who").value; if (!n) return;
+  if (await ask("사진 내리기", `${nameOf(n)} 요원의 사진을 내릴까요? 다시 올릴 수 있어요.`, "내리기")) { if (await saveProfile(n, { photo:"" }, "사진을 내렸습니다")) loadProfileForm(); }
+});
+
+// ----- 관리자 인증 (지문 연출 · 실제 권한은 서버가 개인 코드로 확인) -----
+let authNo = null, holdT = null, holdP = 0;
+function startAuth(no){ authNo = no; $("#authMsg").textContent = `${nameOf(no)} 님, 지문 센서를 길게 눌러 본부 출입을 승인하세요.`; $("#authOv").classList.add("on"); $("#holdBtn").focus(); }
+function holdStart(e){ e.preventDefault(); clearInterval(holdT); holdP = 0; holdT = setInterval(() => { holdP += 4; $("#holdBtn").style.setProperty("--p", holdP); if (holdP % 20 === 0) beep(500 + holdP*6, .05, "square", .03); if (holdP >= 100) { clearInterval(holdT); authOk(); } }, 40); }
+function holdEnd(){ if (holdP < 100) { clearInterval(holdT); holdP = 0; $("#holdBtn").style.setProperty("--p", 0); } }
+$("#holdBtn").addEventListener("pointerdown", holdStart);
+["pointerup","pointerleave","pointercancel"].forEach(x => $("#holdBtn").addEventListener(x, holdEnd));
+$("#holdBtn").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) holdStart(e); });
+$("#holdBtn").addEventListener("keyup", holdEnd);
+$("#authCancel").addEventListener("click", () => { $("#authOv").classList.remove("on"); holdEnd(); });
+async function authOk(){
+  $("#authOv").classList.remove("on"); $("#holdBtn").style.setProperty("--p", 0); holdP = 0;
+  if (authNo !== S.me || !tierOf(authNo)) return;
+  S.admin = authNo; try { sessionStorage.setItem("bj-admin", authNo); } catch(e) {}
+  chord([392,523,659,784,1046], .08); await flash("본부 출입 승인", "y");
+  await loadAll(); applyAdmin(); go("hq");
+}
+function applyAdmin(){
+  if (S.live && S.me && !S.agents[S.me]) { S.me = null; S.admin = null; S.token = null; }
+  if (S.admin && (S.admin !== S.me || (S.live && !tierOf(S.admin)))) { S.admin = null; try { sessionStorage.removeItem("bj-admin"); } catch(e) {} }
+  renderWho();
+  if (S.admin) {
+    $("#hqWho").textContent = `접속자 ${nameOf(S.admin)} · ${TIER[tierOf(S.admin)] || "관리자"}${isMax() ? " · 모든 권한 보유" : ""}`;
+    $("#e_tier").disabled = !isMax(); $("#tierLock").textContent = isMax() ? "" : "(최고 관리자 전용)";
+    $("#e_del").classList.toggle("hide", !isMax());
+    renderAdmin();
+  } else if ($("#v-hq").classList.contains("cur")) go("lookup");
+  if (S.open) showFile(S.open, false);
+}
+$("#logout").addEventListener("click", () => { S.admin = null; try { sessionStorage.removeItem("bj-admin"); } catch(e) {} applyAdmin(); go("lookup"); toast("본부에서 퇴장했습니다", true); });
+
+// ----- 관리자 본부 -----
+function pane(p){ document.querySelectorAll("#subnav button").forEach(b => b.classList.toggle("cur", b.dataset.p === p)); document.querySelectorAll(".pane").forEach(x => x.classList.toggle("cur", x.id === "p-" + p)); }
+$("#subnav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { pane(b.dataset.p); beep(900,.04,"triangle",.04); } });
+
+function fillSelects(){
+  document.querySelectorAll(".agentSel").forEach(sel => {
+    if (document.activeElement === sel) return;
+    const v = sel.value, none = sel.dataset.none, all = sel.dataset.all;
+    sel.innerHTML = (none ? `<option value="">${esc(none)}</option>` : "") + (all ? `<option value="ALL">${esc(all)}</option>` : "") + nos().map(n => `<option value="${esc(n)}">${esc(n)} · ${esc(nameOf(n))}</option>`).join("");
+    if ([...sel.options].some(o => o.value === v)) sel.value = v; else if (all && sel.options.length > 1) sel.selectedIndex = 1;
+  });
+  const box = $("#mi_to"), checked = new Set([...box.querySelectorAll("input:checked")].map(i => i.value));
+  box.innerHTML = `<label><input type="checkbox" value="ALL" id="mi_all"> 전원</label>` + nos().map(n => `<label><input type="checkbox" value="${esc(n)}"${checked.has(n) ? " checked" : ""}> ${esc(nameOf(n))}</label>`).join("");
+  fillMedalPick();
+}
+$("#mi_to").addEventListener("change", e => { if (e.target.id === "mi_all") $("#mi_to").querySelectorAll("input").forEach(i => i.checked = e.target.checked); });
+
+function renderStats(){
+  const all = nos(), active = all.filter(n => S.agents[n].status === "on").length, open = S.missions.filter(m => m.status !== "완료").length;
+  let ok = 0, tot = 0; S.missions.forEach(m => Object.values(m.results || {}).forEach(r => { tot++; if (r === "성공") ok++; }));
+  $("#stats").innerHTML = [[all.length,"전체 요원"],[active,"활동 중"],[open,"진행 중 작전"],[tot ? Math.round(ok/tot*100) + "%" : "-","작전 성공률"]].map(([b,s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+}
+function renderJudge(){
+  const open = S.missions.filter(m => m.status !== "완료");
+  $("#judgeList").innerHTML = open.length ? open.map(m => `
+    <div class="jd" data-id="${esc(m.id)}">
+      <h4>${esc(m.title)}</h4>
+      <div class="mono" style="font-size:13px;color:var(--dim)">보상 ${Number(m.reward)||0}P · 기한 ${esc(m.due || "없음")} · 하달 ${esc(nameOf(m.by))}</div>
+      <div class="who">${(m.to||[]).map(n => { const r = m.results && m.results[n]; return `<div><span>${esc(nameOf(n))}</span>${r ? `<span class="tag ${r === "성공" ? "ok" : "no"}">${esc(r)}</span>` : `<span class="btns" style="margin:0"><button class="btn sm" type="button" data-j="성공" data-n="${esc(n)}">성공</button><button class="btn sm red" type="button" data-j="실패" data-n="${esc(n)}">실패</button></span>`}</div>`; }).join("")}</div>
+      <div class="btns"><button class="btn sm" type="button" data-all="1">남은 요원 모두 성공</button><button class="btn sm" type="button" data-close="1">작전 종료 처리</button><button class="btn sm red" type="button" data-cancel="1">작전 취소 (삭제)</button></div>
+    </div>`).join("") : `<p class="empty">판정을 기다리는 작전이 없습니다.</p>`;
+}
+$("#judgeList").addEventListener("click", async e => {
+  const b = e.target.closest("button"), card = e.target.closest(".jd"); if (!b || !card) return;
+  const m = S.missions.find(x => x.id === card.dataset.id); if (!m) return;
+  const nm = clone(m); nm.results = nm.results || {};
+  const finish = () => { if ((nm.to||[]).every(n => nm.results[n])) nm.status = "완료"; };
+  if (b.dataset.j) {
+    nm.results[b.dataset.n] = b.dataset.j; finish();
+    if (await saveMission(nm, `${nameOf(b.dataset.n)}: ${b.dataset.j} 판정${b.dataset.j === "성공" ? ` (+${Number(m.reward)||0}P)` : ""}`)) { logAct(`'${m.title}' ${nameOf(b.dataset.n)} ${b.dataset.j} 판정`); if (b.dataset.j === "성공") flash("MISSION COMPLETE", "y"); }
+  } else if (b.dataset.all) {
+    (nm.to||[]).forEach(n => { if (!nm.results[n]) nm.results[n] = "성공"; }); finish();
+    if (await saveMission(nm, "남은 요원 모두 성공 처리")) { logAct(`'${m.title}' 전원 성공 판정`); flash("MISSION COMPLETE", "y"); }
+  } else if (b.dataset.close) {
+    if (await ask("작전 종료", `'${m.title}' 작전을 종료할까요? 판정하지 않은 요원은 기록되지 않아요.`, "종료")) { nm.status = "완료"; if (await saveMission(nm, "작전이 종료되었습니다")) logAct(`'${m.title}' 작전 종료`); }
+  } else if (b.dataset.cancel) {
+    if (await ask("작전 취소", `'${m.title}' 작전을 삭제할까요? 이 작전의 판정 기록과 보상도 함께 사라져요.`, "삭제")) { if (await run(sb.from("missions").delete().eq("id", m.id), "작전이 취소되었습니다")) logAct(`'${m.title}' 작전 취소`); }
+  }
+});
+
+$("#mi_rand").addEventListener("click", () => { $("#mi_title").value = (Math.random() < .5 ? "오퍼레이션 " : "작전명 ") + OPNAMES[Math.floor(Math.random() * OPNAMES.length)]; beep(1000,.05,"triangle",.05); });
+$("#mi_due").value = (() => { const d = new Date(); d.setDate(d.getDate() + 7); return d.getFullYear() + "-" + pad2(d.getMonth()+1) + "-" + pad2(d.getDate()); })();
+$("#mi_send").addEventListener("click", async () => {
+  const title = $("#mi_title").value.trim(), to = [...$("#mi_to").querySelectorAll("input:checked")].map(i => i.value).filter(v => v !== "ALL");
+  if (!title) return toast("작전명을 입력하세요");
+  if (!to.length) return toast("투입할 요원을 한 명 이상 고르세요");
+  const m = { id:"m" + Date.now().toString(36), title, brief:$("#mi_brief").value.trim(), to, level:Number($("#mi_level").value), reward:Math.max(0, Number($("#mi_reward").value)||0), due:$("#mi_due").value, status:"진행 중", results:{}, by:S.admin };
+  if (await saveMission(m, "작전이 하달되었습니다")) { logAct(`작전 하달: ${title} → ${to.map(nameOf).join(", ")}`); $("#mi_title").value = ""; $("#mi_brief").value = ""; $("#mi_to").querySelectorAll("input").forEach(i => i.checked = false); flash("작전 하달 완료", "y"); }
+});
+
+// 요원 관리
+const F = ["code","rankName","rank","dept","status","since","boss","tier","cover","weak","seen","secret","review","reviewer"];
+function loadAgentForm(){
+  const no = $("#e_pick").value, a = S.agents[no]; if (!a) return;
+  F.forEach(k => { const el = $("#e_" + k); if (el) el.value = a[k] ?? ""; });
+  for (let i = 0; i < 4; i++) { const s = (a.skills||[])[i] || ["",""]; $("#s"+i+"n").value = s[0] ?? ""; $("#s"+i+"v").value = s[1] ?? ""; }
+  const locked = tierOf(no) && !isMax() && no !== S.admin;
+  ["e_save","e_up","e_down"].forEach(id => $("#" + id).disabled = !!locked);
+}
+$("#e_pick").addEventListener("change", loadAgentForm);
+$("#e_open").addEventListener("click", () => { const n = $("#e_pick").value; if (n) { go("lookup"); showFile(n, true); } });
+$("#e_prof").addEventListener("click", () => { const n = $("#e_pick").value; if (n) openProfile(n); });
+function readAgentForm(no){
+  const a = clone(S.agents[no]);
+  F.forEach(k => { const el = $("#e_" + k); if (el && !(k === "tier" && el.disabled)) a[k] = el.value.trim(); });
+  a.rank = Number(a.rank) || 1;
+  if (a.boss === no) a.boss = "";
+  a.skills = [0,1,2,3].map(i => [$("#s"+i+"n").value.trim(), Math.max(0, Math.min(100, Number($("#s"+i+"v").value) || 0))]).filter(s => s[0]);
+  return a;
+}
+$("#e_save").addEventListener("click", async () => {
+  const no = $("#e_pick").value; if (!S.agents[no]) return;
+  const a = readAgentForm(no);
+  if (!a.code) return toast("코드네임은 비워 둘 수 없어요");
+  if (no === S.admin && !a.tier) return toast("본인의 관리자 권한은 스스로 해제할 수 없어요");
+  if (a.tier && S.keys[no] === false) return toast("관리자는 개인 코드가 있어야 해요. 개인 코드 탭에서 먼저 발급하세요");
+  const tierChanged = (S.agents[no].tier || "") !== (a.tier || "");
+  if (await saveAgent(no, a, `${a.code} 요원 파일이 저장되었습니다`)) logAct(`${a.code} 파일 수정${tierChanged ? ` (권한: ${a.tier ? TIER[a.tier] : "일반 요원"})` : ""}`);
+});
+async function shiftRank(d){
+  const no = $("#e_pick").value, a = S.agents[no]; if (!a) return;
+  const r = Math.max(1, Math.min(5, (Number(a.rank)||1) + d));
+  if (r === Number(a.rank)) return toast(d > 0 ? "이미 최고 등급이에요" : "이미 최저 등급이에요");
+  const na = clone(a); na.rank = r;
+  if (await saveAgent(no, na, `${a.code}: LEVEL ${r}로 ${d > 0 ? "승진" : "강등"}`)) { logAct(`${a.code} LEVEL ${r}로 ${d > 0 ? "승진" : "강등"}`); $("#e_rank").value = r; flash(d > 0 ? "PROMOTED" : "DEMOTED", d > 0 ? "y" : "r"); }
+}
+$("#e_up").addEventListener("click", () => shiftRank(1));
+$("#e_down").addEventListener("click", () => shiftRank(-1));
+$("#e_del").addEventListener("click", async () => {
+  const no = $("#e_pick").value, a = S.agents[no]; if (!a) return;
+  if (no === S.admin) return toast("본인은 제명할 수 없어요");
+  if (await ask("요원 제명", `${a.code} (No.${no}) 요원을 명단에서 지울까요? 프로필, 지령, 개인 코드도 함께 지워지고 되돌릴 수 없어요.`, "제명")) { if (await run(sb.from("agents").delete().eq("no", no), `${a.code} 요원이 제명되었습니다`)) logAct(`${a.code} 제명`); }
+});
+const validCode = c => /^\d{4,8}$/.test(c);
+$("#n_add").addEventListener("click", async () => {
+  const raw = $("#n_no").value.replace(/\D/g, ""), code = $("#n_code").value.trim(), pw = $("#n_key").value.trim(), boss = $("#n_boss").value;
+  if (!raw) return toast("요원 번호를 입력하세요");
+  const no = raw.slice(0,3).padStart(3, "0");
+  if (S.agents[no]) return toast(`No.${no}은 이미 등록된 번호예요`);
+  if (!code) return toast("코드네임을 입력하세요");
+  if (!boss && !validCode(pw)) return toast("개인 코드는 4~8자리 숫자로 정해 주세요");
+  if (pw && !validCode(pw)) return toast("개인 코드는 4~8자리 숫자로 정해 주세요");
+  const a = { no, code, tier:"", rank:1, rankName:boss ? "견습요원 (조수)" : "견습요원", dept:boss ? (S.agents[boss]?.dept || "미배정") : "미배정", status:"on", since:today().slice(0,7).replace("-","."), cover:"아직 정해지지 않음", weak:"아직 파악되지 않음", seen:"본부 입구", skills:[["의욕",80],["잠입",30],["눈치",40],["변장",20]], medals:["신입 환영"], review:"신규 요원. 평가 대기 중.", reviewer:nameOf(S.admin), secret:"", boss, base:0, bonus:0, bonusLog:[], past:[] };
+  if (!(await saveAgent(no, a))) return;
+  if (pw) {
+    const { error } = await sb.rpc("set_agent_code", { p_no:no, p_code:pw });
+    if (error) { toast(`요원은 등록됐지만 코드 발급 실패: ${errMsg(error)}. 개인 코드 탭에서 다시 발급하세요`); scheduleLoad(); return; }
+  }
+  toast(`${code} 요원이 No.${no}로 등록되었습니다`, true); chord([660,880,1100],.07);
+  logAct(`신규 요원 등록: ${code} (No.${no})${boss ? `, ${nameOf(boss)}의 조수` : ""}`);
+  ["n_no","n_code","n_key"].forEach(id => $("#" + id).value = ""); flash("신규 요원 등록", "y"); scheduleLoad();
+});
+
+// 개인 코드
+function renderCodes(){
+  $("#codeList").innerHTML = nos().map(n => { const a = S.agents[n], has = S.keys[n]; return `<div class="mis"><span>${esc(a.code)} <em>No.${esc(n)}${a.tier ? " · " + esc(TIER[a.tier]) : ""}${a.boss ? " · " + esc(nameOf(a.boss)) + "의 조수" : ""}</em></span><span class="tag ${has ? "ok" : "run"}">${has ? "발급됨" : a.boss ? "상관 파일에 함께 표시" : "미발급"}</span></div>`; }).join("");
+}
+$("#c_set").addEventListener("click", async () => {
+  const no = $("#c_agent").value, a = S.agents[no], pw = $("#c_key").value.trim(); if (!a) return;
+  if (tierOf(no) && !isMax() && no !== S.admin) return toast("다른 관리자의 코드는 최고 관리자만 바꿀 수 있어요");
+  if (!validCode(pw)) return toast("개인 코드는 4~8자리 숫자로 정해 주세요");
+  if (pw !== $("#c_key2").value.trim()) return toast("두 번 입력한 코드가 달라요");
+  if (await run(sb.rpc("set_agent_code", { p_no:no, p_code:pw }), `${a.code} 요원 개인 코드가 발급되었습니다`)) { logAct(`${a.code} 개인 코드 발급`); $("#c_key").value = ""; $("#c_key2").value = ""; }
+});
+$("#c_clear").addEventListener("click", async () => {
+  const no = $("#c_agent").value, a = S.agents[no]; if (!a) return;
+  if (!a.boss) return toast("코드 해제는 상관이 있는 조수만 할 수 있어요");
+  if (!(await ask("코드 해제", `${a.code} 요원의 개인 코드를 없애고 ${nameOf(a.boss)} 요원 파일에서만 보이게 할까요?`, "해제"))) return;
+  if (await run(sb.rpc("clear_agent_code", { p_no:no }), "개인 코드를 해제했습니다")) logAct(`${a.code} 개인 코드 해제`);
+});
+
+// 훈장·포상
+$("#m_give").addEventListener("click", async () => {
+  const no = $("#m_agent").value, name = $("#m_name").value.trim(), a = S.agents[no];
+  if (!a) return; if (!name) return toast("훈장 이름을 입력하세요");
+  if ((a.medals||[]).includes(name)) return toast("이미 받은 훈장이에요");
+  const na = clone(a); na.medals = [...(na.medals||[]), name];
+  if (await saveAgent(no, na, `${a.code} 요원에게 '${name}' 훈장 수여`)) { logAct(`${a.code}에게 '${name}' 훈장 수여`); $("#m_name").value = ""; flash("훈장 수여", "y"); }
+});
+async function giveBonus(no, amt, reason, quiet){
+  const a = S.agents[no]; if (!a) return false;
+  const na = clone(a); na.bonus = (Number(na.bonus)||0) + amt;
+  na.bonusLog = [...(na.bonusLog||[]), { amt, reason, by:S.admin, date:today() }].slice(-20);
+  return saveAgent(no, na, quiet ? "" : `${a.code}: ${amt > 0 ? "+" : ""}${amt}P ${amt > 0 ? "포상" : "감점"}`);
+}
+$("#b_give").addEventListener("click", async () => {
+  const sel = $("#b_agent").value, amt = Number($("#b_amt").value) || 0, reason = $("#b_reason").value.trim();
+  if (!amt) return toast("포인트를 입력하세요"); if (!reason) return toast("사유를 적어 주세요");
+  const list = sel === "ALL" ? nos() : [sel];
+  let ok = 0; for (const n of list) if (await giveBonus(n, amt, reason, list.length > 1)) ok++;
+  if (ok) { if (list.length > 1) toast(`전원 ${amt > 0 ? "+" : ""}${amt}P 지급 완료`, true); logAct(`${sel === "ALL" ? "전원" : nameOf(sel)} ${amt > 0 ? "+" : ""}${amt}P (${reason})`); $("#b_reason").value = ""; if (amt > 0) flash("+" + amt + "P", "y"); }
+});
+function fillMedalPick(){
+  const a = S.agents[$("#r_agent").value], sel = $("#r_medal"); if (document.activeElement === sel) return;
+  sel.innerHTML = a && (a.medals||[]).length ? a.medals.map(m => `<option>${esc(m)}</option>`).join("") : `<option value="">훈장 없음</option>`;
+}
+$("#r_agent").addEventListener("change", fillMedalPick);
+$("#r_take").addEventListener("click", async () => {
+  const no = $("#r_agent").value, m = $("#r_medal").value, a = S.agents[no]; if (!a || !m) return;
+  if (!(await ask("훈장 회수", `${a.code} 요원의 '${m}' 훈장을 회수할까요?`, "회수"))) return;
+  const na = clone(a); na.medals = (na.medals||[]).filter(x => x !== m);
+  if (await saveAgent(no, na, `'${m}' 훈장을 회수했습니다`)) logAct(`${a.code}의 '${m}' 훈장 회수`);
+});
+
+// 비밀 지령
+function renderOrders(){
+  const rows = S.orders.slice().sort((x,y) => String(y.created_at||"").localeCompare(String(x.created_at||"")));
+  $("#orderList").innerHTML = rows.length ? rows.map(o => `<div class="mis"><span>${esc(o.text)}<em>받는 요원 ${esc(nameOf(o.to_no))} · ${esc(String(o.created_at||"").slice(0,10))} · 발신 ${esc(nameOf(o.by_no))}</em></span><button class="btn sm red" type="button" data-oid="${Number(o.id)}">회수</button></div>`).join("") : `<p class="empty">보낸 지령이 없습니다.</p>`;
+}
+$("#o_send").addEventListener("click", async () => {
+  const sel = $("#o_agent").value, text = $("#o_text").value.trim(); if (!text) return toast("지령 내용을 입력하세요");
+  const list = sel === "ALL" ? nos() : [sel];
+  if (await run(sb.from("orders").insert(list.map(n => ({ to_no:n, text, by_no:S.admin }))), "비밀 지령을 전송했습니다")) { logAct(`비밀 지령 전송 → ${sel === "ALL" ? "전원" : nameOf(sel)}`); $("#o_text").value = ""; flash("지령 전송 완료", "g"); }
+});
+$("#orderList").addEventListener("click", async e => {
+  const b = e.target.closest("[data-oid]"); if (!b) return;
+  const o = S.orders.find(x => Number(x.id) === Number(b.dataset.oid)); if (!o) return;
+  if (await run(sb.from("orders").delete().eq("id", o.id), "지령을 회수했습니다")) logAct(`${nameOf(o.to_no)}에게 보낸 지령 회수`);
+});
+
+// 이 주의 요원
+$("#sp_set").addEventListener("click", async () => {
+  const no = $("#sp_agent").value, reason = $("#sp_reason").value.trim(), a = S.agents[no]; if (!a) return;
+  if (!(await saveBoard("spot", { no, reason, by:S.admin, at:new Date().toISOString() }))) return;
+  if ($("#sp_medal").checked && !(a.medals||[]).includes("이 주의 요원")) { const na = clone(S.agents[no]); na.medals = [...(na.medals||[]), "이 주의 요원"]; await saveAgent(no, na); }
+  if ($("#sp_bonus").checked) await giveBonus(no, 20, "이 주의 요원 선정", true);
+  logAct(`이 주의 요원: ${a.code}`); toast(`${a.code} 요원이 이 주의 요원으로 선정되었습니다`, true); chord([523,659,784,1046,1318], .1); flash("AGENT OF THE WEEK", "y");
+});
+$("#sp_clear").addEventListener("click", async () => { if (await run(sb.from("board").delete().eq("id", "spot"), "카드를 내렸습니다")) logAct("이 주의 요원 카드 내림"); });
+
+// 공지
+$("#nt_save").addEventListener("click", async () => {
+  const text = $("#nt_text").value.trim(); if (!text) return toast("공지 내용을 입력하세요");
+  if (await saveBoard("notice", { text, urgent:$("#nt_urgent").checked, by:S.admin, at:new Date().toISOString() }, "공지가 게시되었습니다")) { logAct(`${$("#nt_urgent").checked ? "긴급 소집령" : "공지"} 게시`); if ($("#nt_urgent").checked) for (let i = 0; i < 6; i++) beep(i % 2 ? 600 : 900, .15, "square", .06, i*.18); }
+});
+$("#nt_clear").addEventListener("click", async () => { if (await saveBoard("notice", { text:"", urgent:false, by:S.admin, at:new Date().toISOString() }, "공지를 내렸습니다")) { logAct("공지 내림"); $("#nt_text").value = ""; $("#nt_urgent").checked = false; } });
+
+// 기록·백업
+function renderLog(){
+  const it = (S.log || []).slice().reverse();
+  $("#logList").innerHTML = it.length ? it.map(x => `<div><span class="mono">${esc(x.at)}</span><span>${esc(x.t)} <em style="font-style:normal;color:var(--dim);font-size:12px">· ${esc(nameOf(x.by))}</em></span></div>`).join("") : `<div><span></span><span class="empty">아직 기록이 없습니다.</span></div>`;
+}
+$("#bk_copy").addEventListener("click", async () => {
+  const data = JSON.stringify({ agents:S.agents, profiles:S.profiles, missions:S.missions, board:S.board, spot:S.spot, at:new Date().toISOString() }, null, 1);
+  try { await navigator.clipboard.writeText(data); toast("백업 데이터를 복사했습니다", true); } catch(e) { toast("복사하지 못했어요. 브라우저가 복사를 막았어요"); }
+});
+
+function renderAdmin(){
+  if (!S.admin) return;
+  fillSelects(); renderStats(); renderJudge(); renderCodes(); renderOrders(); renderLog();
+  const sig = $("#e_pick").value + JSON.stringify(S.agents[$("#e_pick").value] || {});
+  const f = document.activeElement;
+  if (sig !== renderAdmin.sig && (!f || !f.closest || !f.closest("#p-agent"))) { renderAdmin.sig = sig; loadAgentForm(); }
+  if (document.activeElement !== $("#nt_text")) { $("#nt_text").value = S.board.text || ""; $("#nt_urgent").checked = !!S.board.urgent; }
+}
+
+function refresh(){
+  renderTicker(); renderSpot(); renderOps(); renderRank();
+  applyAdmin();
+  if ($("#v-me").classList.contains("cur")) { const f = document.activeElement; if (!f || !f.closest || !f.closest("#v-me")) fillProfileWho(loadProfileForm.n); }
+}
+
+// ===== 클랜 무전실 =====
+const BRIEF_VER = "1";
+S.radio = [];
+let lastRadio = 0, firstRadio = true, radioUnread = 0, radioCh = null, fxLevel = 0;
+const radioOpen = () => $("#v-radio").classList.contains("cur") && !document.hidden;
+
+function noise(dur=.3, vol=.06, freq=1800, delay=0){
+  if (muted) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const len = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + delay;
+    src.buffer = buf; bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = .8;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    src.connect(bp).connect(g).connect(ac.destination); src.start(t);
+  } catch(e) {}
+}
+const sfx = {
+  tx(){ beep(1600,.03,"square",.04); noise(.4,.08,1500,.02); beep(1250,.07,"sine",.06,.45); beep(880,.09,"sine",.06,.53); },
+  rx(){ noise(.28,.07,2100); beep(1000,.05,"sine",.05,.3); beep(1350,.06,"sine",.05,.37); },
+  tune(){ noise(.9,.05,900); noise(.5,.04,2400,.35); beep(1400,.05,"sine",.04,.95); },
+  sos(){ for (let i = 0; i < 8; i++) beep(i % 2 ? 680 : 1020, .18, "sawtooth", .06, i * .2); }
+};
+function setLed(m){ $("#led").className = "led" + (m === "tx" ? " tx" : m === "rx" ? " rx" : ""); $("#rstate").textContent = m === "tx" ? "송신 중" : m === "rx" ? "수신 중" : "대기"; }
+function fxBurst(kind){
+  fxLevel = 1; setLed(kind);
+  const s = $("#screen"); s.classList.remove("glitch"); void s.offsetWidth; s.classList.add("glitch");
+  const f = $("#freq"), real = "147.250"; let n = 0;
+  const j = setInterval(() => { f.textContent = n++ < 6 ? (147 + Math.random()).toFixed(3) : real; if (n > 6) clearInterval(j); }, 60);
+  clearTimeout(fxBurst.t); fxBurst.t = setTimeout(() => setLed("idle"), 1200);
+}
+
+// 파형·잡음·신호 막대 애니메이션
+{
+  const wv = $("#wave"), wc = wv.getContext("2d"), st = $("#staticCv"), sc = st.getContext("2d"), img = sc.createImageData(160, 100);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let ph = 0, lastT = 0;
+  const draw = t => {
+    requestAnimationFrame(draw);
+    if (!$("#v-radio").classList.contains("cur") || t - lastT < 50) return; lastT = t;
+    fxLevel = Math.max(0, fxLevel - .03);
+    const w = wv.clientWidth, h = wv.clientHeight;
+    if (wv.width !== w) { wv.width = w; wv.height = h; }
+    wc.clearRect(0, 0, w, h);
+    const col = getComputedStyle($("#radioBox")).color;
+    wc.strokeStyle = col; wc.globalAlpha = .25; wc.beginPath(); wc.moveTo(0, h/2); wc.lineTo(w, h/2); wc.stroke();
+    wc.globalAlpha = 1; wc.lineWidth = 2; wc.shadowColor = col; wc.shadowBlur = 8; wc.beginPath();
+    const amp = (still ? .08 : .08 + fxLevel * .85) * h / 2;
+    for (let x = 0; x <= w; x += 3) {
+      const y = h/2 + Math.sin(x * .05 + ph) * amp * .5 + Math.sin(x * .17 + ph * 1.7) * amp * .3 + (Math.random() - .5) * amp * (.4 + fxLevel);
+      x ? wc.lineTo(x, y) : wc.moveTo(x, y);
+    }
+    wc.stroke(); wc.shadowBlur = 0; ph += .35;
+    if (!still) {
+      for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i+1] = img.data[i+2] = v; img.data[i+3] = 255; }
+      sc.putImageData(img, 0, 0);
+    }
+    st.style.opacity = (.05 + fxLevel * .4).toFixed(2);
+    const lv = 2 + Math.round(Math.random() * 2 + fxLevel * 2);
+    $("#sig").querySelectorAll("i").forEach((b, i) => b.classList.toggle("on", i < lv));
+  };
+  requestAnimationFrame(draw);
+}
+
+function decrypt(el, final){
+  const chars = "█▓▒░#@%&01ㄱㄴㄷㄹㅁㅂㅅ", n = 12; let k = 0;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = final; return; }
+  const t = setInterval(() => {
+    k++; const keep = Math.floor(final.length * k / n);
+    el.textContent = final.slice(0, keep) + Array.from(final.slice(keep)).map(c => c === " " || c === "\n" ? c : chars[Math.floor(Math.random() * chars.length)]).join("");
+    if (k >= n) { clearInterval(t); el.textContent = final; }
+  }, 45);
+}
+const hhmm = s => { const d = new Date(s); return isNaN(d) ? "" : pad2(d.getHours()) + ":" + pad2(d.getMinutes()); };
+const dayOf = s => { const d = new Date(s); return isNaN(d) ? "" : (d.getMonth()+1) + "월 " + d.getDate() + "일"; };
+
+let online = new Set(), presCh = null, joinLines = [];
+const rankLine = no => { const a = S.agents[no]; if (!a) return ""; return `LV${Number(a.rank)||1} ${a.rankName || ""}${a.boss && S.agents[a.boss] ? " · " + nameOf(a.boss) + "의 조수" : ""}`; };
+function renderCrew(){
+  const list = nos().sort((x, y) => (online.has(y) - online.has(x)) || ((S.agents[y].tier ? 1 : 0) - (S.agents[x].tier ? 1 : 0)) || x.localeCompare(y));
+  $("#crewRow").innerHTML = list.map(n => { const a = S.agents[n]; return `<button type="button" class="cchip${a.tier ? " adm" : ""}${online.has(n) ? " online" : ""}" data-who="${esc(n)}" aria-label="${esc(a.code)} 신분 확인"><span class="av">${face(n)}</span><span class="on"></span><b>${esc(a.code)}</b><small>${esc(rankLine(n))}</small></button>`; }).join("");
+  $("#crewCount").textContent = `${online.size}명 접속 / 전체 ${list.length}명`;
+}
+function showId(no){
+  const a = S.agents[no]; if (!a) return;
+  const p = S.profiles[no] || {}, subs = assistantsOf(no);
+  $("#idBody").innerHTML = `<div class="idcard"><div class="photo${a.tier === "max" ? " max" : ""}">${face(no)}<span class="scanl"></span></div><div>
+    ${a.tier ? `<span class="ribbon">${esc(TIER[a.tier] || "관리자")}</span>` : ""}
+    <h3 id="idName">${esc(a.code)}</h3>
+    <div class="lv mono">LEVEL ${Number(a.rank)||1} <i>${"★".repeat(Math.max(1, Math.min(5, Number(a.rank)||1)))}</i> · ${esc(a.rankName)}</div>
+    <span class="st ${(STATUS[a.status] || STATUS.on)[1]}">${online.has(no) ? "무전실 접속 중" : esc((STATUS[a.status] || STATUS.on)[0])}</span></div></div>
+    ${p.motto ? `<div class="motto">${esc(p.motto)}<small>요원 본인의 한마디</small></div>` : ""}
+    <dl><dt>요원 번호</dt><dd class="mono">No.${esc(no)}</dd><dt>소속 부서</dt><dd>${esc(a.dept)}</dd>${a.boss && S.agents[a.boss] ? `<dt>상관</dt><dd>${esc(nameOf(a.boss))} 요원의 조수</dd>` : ""}${subs.length ? `<dt>전담 조수</dt><dd>${subs.map(n => esc(nameOf(n))).join(", ")}</dd>` : ""}<dt>공적</dt><dd>${points(no)}P · 훈장 ${(a.medals||[]).length}개</dd></dl>`;
+  $("#idOv").classList.add("on"); $("#idClose").focus(); beep(1200,.04,"square",.03);
+}
+$("#idClose").addEventListener("click", () => $("#idOv").classList.remove("on"));
+$("#idOv").addEventListener("click", e => { if (e.target.id === "idOv") $("#idOv").classList.remove("on"); });
+document.addEventListener("click", e => { const w = e.target.closest("#v-radio [data-who]"); if (w) showId(w.dataset.who); });
+function startPresence(){
+  if (!pub || !S.me || presCh) return;
+  presCh = pub.channel("bj-radio-presence", { config:{ presence:{ key:S.me } } });
+  presCh.on("presence", { event:"sync" }, () => { online = new Set(Object.keys(presCh.presenceState()).filter(k => S.agents[k])); renderCrew(); })
+    .on("presence", { event:"join" }, ({ key }) => { if (key !== S.me && S.agents[key] && radioOpen()) { joinLines.push({ t:`${nameOf(key)} 요원이 무전실에 접속했습니다`, at:Date.now() }); renderRadio(); noise(.12,.03,2200); } })
+    .subscribe(st => { if (st === "SUBSCRIBED") presCh.track({ no:S.me, at:Date.now() }); });
+}
+function stopPresence(){ try { if (presCh) { presCh.untrack(); pub.removeChannel(presCh); } } catch(e) {} presCh = null; online = new Set(); joinLines = []; }
+
+function renderRadio(newIds = []){
+  const log = $("#radioLog"), near = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+  let day = "", html = `<div class="sysline">── 백지 전술망 CH 07 · 최근 200개 · 7일 보관 ──</div>`;
+  S.radio.forEach(m => {
+    const d = dayOf(m.created_at); if (d !== day) { day = d; html += `<div class="sysline">${esc(d)}</div>`; }
+    const me = m.from_no === S.me;
+    html += `<div class="rmsg${me ? " me" : ""}${m.kind === "sos" ? " sos" : ""}" data-id="${Number(m.id)}">
+      <div class="av">${face(m.from_no)}</div>
+      <div class="bub"><div class="rmeta"><button class="who" type="button" data-who="${esc(m.from_no)}">${esc(nameOf(m.from_no))}</button>${tierOf(m.from_no) ? `<span class="adm2">${tierOf(m.from_no) === "max" ? "사령관" : "관리자"}</span>` : ""}<span class="rk2">${esc(rankLine(m.from_no))}</span><span class="mono">${esc(hhmm(m.created_at))}</span>${S.admin ? `<button class="rdel" type="button" data-del="${Number(m.id)}" aria-label="무전 삭제">×</button>` : ""}</div><div class="rtxt"></div></div>
+    </div>`;
+  });
+  if (!S.radio.length) html += `<div class="sysline">아직 무전이 없습니다. 첫 무전을 보내 보세요.</div>`;
+  joinLines = joinLines.filter(j => Date.now() - j.at < 120000);
+  joinLines.forEach(j => html += `<div class="sysline join">── ${esc(j.t)} ──</div>`);
+  renderCrew();
+  log.innerHTML = html;
+  log.querySelectorAll(".rmsg").forEach(el => {
+    const m = S.radio.find(x => Number(x.id) === Number(el.dataset.id)), tx = el.querySelector(".rtxt");
+    if (newIds.includes(Number(m.id)) && m.from_no !== S.me) decrypt(tx, m.text); else tx.textContent = m.text;
+  });
+  if (near || newIds.length) log.scrollTop = log.scrollHeight;
+}
+$("#radioLog").addEventListener("click", async e => {
+  const b = e.target.closest("[data-del]"); if (!b || !S.admin) return;
+  if (!(await ask("무전 삭제", "이 무전을 삭제할까요? 모든 요원의 화면에서 사라져요.", "삭제"))) return;
+  const { error } = await sb.from("radio").delete().eq("id", Number(b.dataset.del));
+  if (error) return toast(errMsg(error));
+  toast("무전을 삭제했습니다", true); logAct("무전 1건 삭제"); ping("radio"); loadRadio();
+});
+
+async function loadRadio(){
+  if (!sb || !S.token) return;
+  if (firstRadio) { try { await sb.rpc("radio_cleanup"); } catch(e) {} }
+  const { data, error } = await sb.from("radio").select("*").order("id", { ascending:false }).limit(200);
+  if (error) return;
+  const list = data.slice().reverse(), fresh = list.filter(m => Number(m.id) > lastRadio).map(m => Number(m.id));
+  const incoming = firstRadio ? [] : list.filter(m => fresh.includes(Number(m.id)) && m.from_no !== S.me);
+  S.radio = list; if (list.length) lastRadio = Math.max(lastRadio, ...list.map(m => Number(m.id)));
+  if (radioOpen() || firstRadio) renderRadio(firstRadio ? [] : fresh);
+  if (incoming.length) {
+    const sos = incoming.some(m => m.kind === "sos");
+    if (radioOpen()) { sfx.rx(); fxBurst("rx"); if (sos) sfx.sos(); }
+    else { radioUnread += incoming.length; renderBadges(); if (sos) { sfx.sos(); toast(`긴급 호출! ${nameOf(incoming.find(m => m.kind === "sos").from_no)} 요원이 지원을 요청합니다`); } else beep(1300,.05,"sine",.04); }
+  }
+  firstRadio = false;
+}
+function radioErr(e){
+  const m = String((e && e.message) || "");
+  if (m.includes("too_fast")) return "송신 간격이 너무 짧아요. 2초 뒤 다시 보내세요";
+  if (m.includes("not_agent")) return "출입증이 만료됐어요. 개인 코드로 다시 들어와 주세요";
+  if (m.includes("empty")) return "내용을 입력하세요";
+  return errMsg(e);
+}
+async function radioSend(kind){
+  let t = $("#r_text").value.trim();
+  if (kind === "sos") { if (!(await ask("긴급 호출", "모든 요원에게 긴급 호출 경보를 보낼까요?", "호출"))) return; t = t || "긴급 상황 발생! 즉시 지원 바람!"; }
+  if (!t) { toast("무전 내용을 입력하세요"); return; }
+  if (kind !== "sos" && $("#r_over").checked && !/오버\.?$/.test(t)) t += " 오버.";
+  const btn = $("#r_send"); btn.classList.add("down"); setTimeout(() => btn.classList.remove("down"), 180);
+  sfx.tx(); fxBurst("tx"); if (kind === "sos") sfx.sos();
+  const { error } = await sb.rpc("radio_send", { p_text:t, p_kind:kind });
+  if (error) { toast(radioErr(error)); setLed("idle"); return; }
+  $("#r_text").value = ""; ping("radio"); await loadRadio(); renderRadio();
+  $("#radioLog").scrollTop = $("#radioLog").scrollHeight;
+}
+$("#r_send").addEventListener("click", () => radioSend("msg"));
+$("#r_sos").addEventListener("click", () => radioSend("sos"));
+$("#r_text").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); radioSend("msg"); } });
+const QUICK = ["수신 양호", "현재 위치 이상 무", "작전 개시한다", "지원 요청!", "목표물 확인", "복귀한다", "대기 중", "알았다, 이상"];
+$("#quick").innerHTML = QUICK.map(q => `<button type="button">${esc(q)}</button>`).join("");
+$("#quick").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("#r_text").value = b.textContent; radioSend("msg"); });
+
+function renderBadges(){
+  const rb = $("#radioBadge"); rb.textContent = radioUnread > 99 ? "99+" : radioUnread; rb.classList.toggle("hide", !radioUnread);
+}
+
+// 이용 수칙 안내
+function showBrief(force){
+  return new Promise(res => {
+    let seen = ""; try { seen = localStorage.getItem("bj-brief-" + S.me) || ""; } catch(e) {}
+    if (!force && seen === BRIEF_VER) return res();
+    const admins = nos().filter(n => S.agents[n].tier).map(nameOf).join(", ") || "본부 관리자";
+    $("#briefAdmins").textContent = admins;
+    $("#briefOv").classList.add("on"); $("#briefOk").focus();
+    $("#briefOk").onclick = () => { try { localStorage.setItem("bj-brief-" + S.me, BRIEF_VER); } catch(e) {} $("#briefOv").classList.remove("on"); res(); };
+  });
+}
+$("#briefAgain").addEventListener("click", () => showBrief(true));
+async function enterRadio(){
+  await showBrief();
+  startPresence(); renderCrew();
+  radioUnread = 0; renderBadges();
+  const s = $("#screen"); s.querySelector(".tuneOv")?.remove();
+  s.insertAdjacentHTML("beforeend", `<div class="tuneOv"><div><b>주파수 동기화 중</b>CH 07 · 147.250 MHz · 암호 키 교환<div class="tbar"><i></i></div></div></div>`);
+  sfx.tune(); fxLevel = 1;
+  await Promise.all([loadRadio(), sleep(950)]);
+  s.querySelector(".tuneOv")?.remove();
+  renderRadio(); $("#radioLog").scrollTop = $("#radioLog").scrollHeight;
+}
+function ping(kind){ try { radioCh && radioCh.send({ type:"broadcast", event:"ping", payload:{ k:kind } }); } catch(e) {} }
+function resetRadio(){ stopPresence(); S.radio = []; lastRadio = 0; firstRadio = true; radioUnread = 0; renderBadges(); $("#radioLog").innerHTML = ""; }
+setInterval(() => { if (!S.token || document.hidden) return; if (radioOpen()) loadRadio(); }, 5000);
+setInterval(() => { if (!S.token || document.hidden || radioOpen()) return; loadRadio(); }, 20000);
+
+// ----- 스타일 / 소리 -----
+const styleBtn = $("#styleBtn");
+function setStyle(s){ document.body.className = s; styleBtn.textContent = s === "t-term" ? "기밀 서류 스타일" : "터미널 스타일"; try { localStorage.setItem("bj-style", s); } catch(e) {} }
+try { const s = localStorage.getItem("bj-style"); if (s === "t-paper" || s === "t-term") setStyle(s); } catch(e) {}
+styleBtn.addEventListener("click", () => { setStyle(document.body.className === "t-term" ? "t-paper" : "t-term"); beep(700,.06,"triangle",.05); });
+$("#muteBtn").addEventListener("click", e => { muted = !muted; e.currentTarget.textContent = muted ? "소리 꺼짐" : "소리 켜짐"; e.currentTarget.setAttribute("aria-pressed", muted); });
+
+// ----- 시작 -----
+try { const t = sessionStorage.getItem("bj-token"), m = sessionStorage.getItem("bj-me"); if (t && m) { S.token = t; S.me = m; const a = sessionStorage.getItem("bj-admin"); if (a === m) S.admin = a; } } catch(e) {}
+refresh();
+{ const v = (location.hash || "#lookup").slice(1); go(["lookup","ops","rank","me","hq","radio"].includes(v) && v !== "radio" ? v : "lookup"); }
+if (!configured) { setNet("none"); $("#tickTxt").textContent = "본부 서버가 아직 설정되지 않았습니다 ── index.html 맨 아래의 SB_URL, SB_KEY 두 줄을 채워 주세요"; }
+else if (!window.supabase) setNet("off");
+else {
+  setNet("wait"); makeClients();
+  const slow = setTimeout(() => { if (!S.live) setNet("slow"); }, 10000);
+  loadAll().then(() => { clearTimeout(slow); if (S.me && S.agents[S.me]) showFile(S.me, false); });
+  pub.channel("bj-net")
+    .on("postgres_changes", { event:"*", schema:"public", table:"agents" }, () => scheduleLoad())
+    .on("postgres_changes", { event:"*", schema:"public", table:"profiles" }, () => scheduleLoad())
+    .on("postgres_changes", { event:"*", schema:"public", table:"missions" }, () => scheduleLoad())
+    .on("postgres_changes", { event:"*", schema:"public", table:"board" }, () => scheduleLoad())
+    .subscribe();
+  radioCh = pub.channel("bj-radio", { config:{ broadcast:{ self:false } } }).on("broadcast", { event:"ping" }, () => loadRadio()).subscribe();
+  if (S.token) loadRadio();
+  setInterval(() => { if (!document.hidden) loadAll(); }, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) scheduleLoad(0); });
+}
+}
+</script>
+</body>
+</html>
