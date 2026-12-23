@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .t-term{--bg:#040904;--panel:#08130a;--panel2:#0c1c0f;--ink:#8dffa8;--dim:#57a668;--acc:#ff4d4d;--gold:#ffd166;--line:#1d4527;--ok:#8dffa8;--body:"Nanum Gothic Coding",monospace}
 .t-paper{--bg:#3a2f25;--panel:#efe2bf;--panel2:#e6d6ab;--ink:#2a2017;--dim:#76613f;--acc:#b81f19;--gold:#9a6b00;--line:#c7b386;--ok:#2d6a3a;--body:"Gowun Batang",serif;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -57,6 +58,13 @@ nav a.gold{color:var(--gold);opacity:1}
 .ticker div{display:inline-block;padding:8px 0 8px 100%;animation:tick 28s linear infinite}
 @keyframes tick{to{transform:translateX(-100%)}}
 @keyframes blink{50%{opacity:0}}
+@media(max-width:600px){
+  .hbar{padding-block:6px}.brand b{font-size:19px}.brand small{display:none}.brand svg{width:24px;height:30px}
+  .tbtn{min-height:36px;padding:0 9px;font-size:12px}
+  .sbar{font-size:11px;gap:10px;padding-bottom:2px}
+  nav a{padding:8px 10px;font-size:14px;min-height:40px}
+  .ticker{font-size:12px}.ticker div{padding-block:5px}
+}
 </style>
 <header>
   <div class="wrap">
@@ -314,8 +322,8 @@ blockquote footer{font-size:13px;color:var(--dim);margin-top:6px}
 .led.rx{background:#ffc23d;box-shadow:0 0 14px #ffc23d;animation:blink .35s steps(1) infinite}
 #wave{display:block;width:100%;height:56px;margin:12px 0 10px;background:#050c07;border-radius:8px;border:1px solid #1f3324}
 .t-paper #wave{background:#2b2a14;border-color:#1c1b0d}
-.t-paper .t-paper .rnote{font-size:12px;opacity:.85;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 2px 8px}
-.rnote button{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font-size:12px;min-height:24px}
+.rnote{font-size:12px;opacity:.85;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 2px 8px}
+.rnote button{-webkit-appearance:none;appearance:none;background:none;border:0;padding:0;color:inherit;text-decoration:underline;font-size:12px;min-height:24px}
 .rpane{display:none}.rpane.cur{display:block}
 .screen{position:relative;height:min(52vh,460px);background:#06120a;border:2px solid #050c07;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 40px rgba(0,0,0,.8)}
 .t-paper .screen{background:#e9dfbc;border-color:#2f2e1f;box-shadow:inset 0 0 26px rgba(80,60,20,.35)}
@@ -331,23 +339,25 @@ blockquote footer{font-size:13px;color:var(--dim);margin-top:6px}
 .tbar{width:180px;height:8px;border:1px solid currentColor;margin:10px auto 0;border-radius:4px;overflow:hidden}
 .tbar i{display:block;height:100%;width:0;background:currentColor;animation:tfill .9s ease-out forwards}
 @keyframes tfill{to{width:100%}}
-.rmsg{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;align-items:start;max-width:92%}
-.rmsg.me{grid-template-columns:minmax(0,1fr) 40px;margin-left:auto}
-.rmsg.me .av{order:2}
-.rmsg .av{width:40px;height:40px;border-width:1px;border-color:#3d6b47;color:#9dffb5}
+.rmsg{display:flex;gap:8px;align-items:flex-start;width:100%}
+.rmsg .av{flex:none;width:36px;height:36px;border-width:1px;border-color:#3d6b47;color:#9dffb5}
 .t-paper .rmsg .av{border-color:#6d5a44;color:#2b2a14}
-.bub{background:rgba(157,255,181,.08);border:1px solid rgba(157,255,181,.25);border-radius:4px 12px 12px 12px;padding:7px 11px}
-.rmsg.me .bub{background:rgba(157,255,181,.18);border-radius:12px 4px 12px 12px}
+.bub{flex:1 1 auto;min-width:0;background:rgba(157,255,181,.07);border:1px solid rgba(157,255,181,.22);border-radius:4px 12px 12px 12px;padding:7px 11px}
+.rmsg.me .bub{background:rgba(157,255,181,.16);border-left:3px solid #9dffb5}
 .t-paper .bub{background:rgba(255,255,255,.5);border-color:rgba(43,42,20,.25)}
-.t-paper .rmsg.me .bub{background:rgba(255,255,255,.85)}
-.rmsg.sos .bub{background:rgba(255,77,77,.18);border-color:#ff4d4d;animation:sosb 1s steps(1) 4}
-@keyframes sosb{50%{background:rgba(255,77,77,.45)}}
-.rmeta{display:flex;gap:8px;align-items:baseline;font-size:12px;opacity:.8;margin-bottom:2px}
-.rmsg.me .rmeta{justify-content:flex-end}
-.rmeta b{font-size:13px;opacity:1}
-.rtxt{font-size:16px;line-height:1.45;word-break:break-word;white-space:pre-wrap}
-.rmsg.sos .rtxt::before{content:"긴급 ";color:#ff4d4d;font-weight:700}
-.rdel{background:none;border:0;color:inherit;opacity:.6;font-size:16px;line-height:1;padding:0 4px;min-height:24px}
+.t-paper .rmsg.me .bub{background:rgba(255,255,255,.85);border-left-color:#2b2a14}
+.rmsg.rsos .bub{background:rgba(255,77,77,.16);border-color:#ff4d4d;border-left:3px solid #ff4d4d}
+.rmsg.rsos.fresh .bub{animation:sosb 1s steps(1) 4}
+@keyframes sosb{50%{background:rgba(255,77,77,.42)}}
+.rmeta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:12px;margin-bottom:3px;line-height:1.3}
+.rmeta .who{flex:none;white-space:nowrap;background:none;border:0;padding:0;color:inherit;font:700 14px/1.3 var(--body);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.rmeta .me2{flex:none;font-size:11px;opacity:.7}
+.rmeta .adm2{flex:none;white-space:nowrap;font-size:10px;font-weight:700;color:#1b1300;background:#ffd166;border-radius:3px;padding:1px 5px;line-height:1.2}
+.rmeta .rk2{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;opacity:.65}
+.rmeta .tm{flex:none;margin-left:auto;font-size:11px;opacity:.65;white-space:nowrap}
+.rdel{flex:none;background:none;border:0;color:inherit;opacity:.55;font-size:16px;line-height:1;padding:0 2px 0 6px;-webkit-appearance:none;appearance:none}
+.rtxt{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:16px;line-height:1.5;word-break:break-word;overflow-wrap:anywhere;white-space:pre-wrap}
+.rmsg.rsos .rtxt::before{content:"[긴급] ";color:#ff6b6b;font-weight:700}
 .sysline{text-align:center;font-size:12px;opacity:.6;font-family:"Nanum Gothic Coding",monospace}
 .sysline.join{opacity:.85;color:#ffd98a}
 .crew{margin:0 0 10px}
@@ -362,9 +372,6 @@ blockquote footer{font-size:13px;color:var(--dim);margin-top:6px}
 .cchip.adm b::after{content:" ★";color:#ffd166;font-size:11px}
 .cchip .on{position:absolute;left:34px;top:4px;width:10px;height:10px;border-radius:50%;background:#555;border:2px solid #0d120e}
 .cchip.online .on{background:#3ddc6b;box-shadow:0 0 6px #3ddc6b}
-.rmeta .who{background:none;border:0;padding:0;color:inherit;font-weight:700;font-size:13px;text-decoration:underline dotted;text-underline-offset:3px;min-height:0;cursor:pointer}
-.rmeta .rk2{font-size:11px;opacity:.75}
-.rmeta .adm2{font-size:10px;font-weight:700;color:#1b1300;background:#ffd166;border-radius:3px;padding:0 4px}
 .idcard{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}
 .idcard .photo{width:96px}
 .idcard h3{border:0;margin:0 0 4px;padding:0}
@@ -372,15 +379,36 @@ blockquote footer{font-size:13px;color:var(--dim);margin-top:6px}
 .quick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px 0 8px;padding-bottom:2px}
 .quick button{flex:none;border:1px dashed #3d6b47;background:transparent;color:inherit;border-radius:99px;padding:0 12px;min-height:36px;font-size:13px}
 .t-paper .quick button{border-color:#2f2e1f}
-.txrow{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px;align-items:center}
-#r_text{display:block;width:100%;height:96px}
-.txrow textarea,.t-paper .txrow textarea,.t-paper .ptt{width:96px;height:96px;border-radius:50%;border:4px solid #0b0f0c;background:radial-gradient(circle at 35% 30%,#ff7a7a,#c41818 60%,#7a0b0b);color:#fff;font-family:"Black Han Sans",sans-serif;font-size:20px;box-shadow:0 6px 0 #4a0707,0 10px 20px rgba(0,0,0,.5);align-self:center;transition:transform .08s,box-shadow .08s}
-.ptt:active,.ptt.down{transform:translateY(5px);box-shadow:0 1px 0 #4a0707,0 4px 10px rgba(0,0,0,.5)}
-.txopt{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:14px}
-.txopt label{display:flex;align-items:center;gap:6px;min-height:40px}
-.txopt input{width:18px;height:18px;accent-color:#9dffb5}
-.sos{border:2px solid #ff4d4d;color:#ff8a8a;background:rgba(255,77,77,.08);border-radius:10px;padding:0 14px;min-height:42px;font-weight:700}
-.t-paper .t-paper .t-paper .brief ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px;font-size:15px}
+.rmeta .who:focus-visible,.rdel:focus-visible{outline:2px solid #ffd166}
+.txbox textarea{display:block;width:100%;min-height:52px;max-height:120px;font:16px/1.4 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;background:#06120a;color:#c8f7d2;border:1px solid #2f4a35;border-radius:12px;padding:12px 14px;resize:none;-webkit-appearance:none;appearance:none}
+.txbox textarea::placeholder{color:#5f8f69}
+.t-paper .txbox textarea{background:#f3ecd2;color:#2b2a14;border-color:#2f2e1f}
+.t-paper .txbox textarea::placeholder{color:#7a6548}
+.txbar{display:flex;align-items:center;gap:8px;margin-top:8px}
+.txbar label{flex:none;display:flex;align-items:center;gap:6px;font-size:13px;min-height:44px;padding-right:2px}
+.txbar input[type=checkbox]{width:20px;height:20px;accent-color:#9dffb5;margin:0}
+.rsosbtn{flex:none;-webkit-appearance:none;appearance:none;border:2px solid #ff4d4d;color:#ff8a8a;background:rgba(255,77,77,.08);border-radius:12px;padding:0 12px;min-height:52px;font:700 14px var(--body)}
+.ptt{flex:1 1 auto;-webkit-appearance:none;appearance:none;min-height:52px;border-radius:26px;border:3px solid #0b0f0c;background:linear-gradient(180deg,#ff6b6b,#c41818 55%,#8a0d0d);color:#fff;font-family:"Black Han Sans",sans-serif;font-size:20px;letter-spacing:.08em;box-shadow:0 5px 0 #4a0707,0 8px 16px rgba(0,0,0,.45);transition:transform .08s,box-shadow .08s;display:flex;align-items:center;justify-content:center;gap:8px}
+.ptt svg{width:20px;height:20px}
+.ptt:active,.ptt.down{transform:translateY(4px);box-shadow:0 1px 0 #4a0707,0 3px 8px rgba(0,0,0,.45)}
+.brief ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px;font-size:15px}
+@media(max-width:600px){
+  .radio{padding:12px 10px 12px;border-radius:16px}
+  .radio::before{display:none}
+  #v-radio .sec-h{display:none}
+  #v-radio{padding-top:12px}
+  .lcd{padding:6px 10px}.lcd b{font-size:28px}.lcd span{font-size:11px}
+  #wave{height:36px;margin:8px 0}
+  .rnote{font-size:11px;margin-bottom:6px}
+  .crew h4 span:last-child{display:none}
+  .screen{height:calc(100svh - 395px);min-height:240px}
+  .crew{margin-bottom:8px}.crew h4{display:none}
+  .cchip{grid-template-columns:30px auto;padding:4px 8px 4px 4px;min-height:40px}
+  .cchip .av{width:30px;height:30px}.cchip .on{left:28px;top:2px}
+  .cchip b{font-size:13px}.cchip small{font-size:10px}
+  .txbar label{font-size:12px}
+  .quick{margin:8px 0 6px}
+}
 .brief .stampy{display:inline-block;border:2px solid var(--acc);color:var(--acc);font-family:"Black Han Sans",sans-serif;padding:0 8px;transform:rotate(-4deg);margin-bottom:6px}
 </style>
 <section class="view" id="v-radio">
@@ -399,8 +427,8 @@ blockquote footer{font-size:13px;color:var(--dim);margin-top:6px}
     <div id="r-ch">
       <div class="screen" id="screen"><canvas class="staticCv" id="staticCv" width="160" height="100" aria-hidden="true"></canvas><div class="rlog" id="radioLog" aria-live="polite"></div></div>
       <div class="quick" id="quick"></div>
-      <div class="txrow"><textarea id="r_text" maxlength="290" rows="2" placeholder="무전 내용을 입력하세요 (Enter 송신)" aria-label="무전 내용"></textarea><button class="ptt" type="button" id="r_send">송신</button></div>
-      <div class="txopt"><label><input type="checkbox" id="r_over" checked> 끝에 "오버" 붙이기</label><button class="sos" type="button" id="r_sos">긴급 호출</button></div>
+      <div class="txbox"><textarea id="r_text" maxlength="290" rows="2" placeholder="무전 내용을 입력하세요" aria-label="무전 내용" enterkeyhint="send"></textarea></div>
+      <div class="txbar"><label><input type="checkbox" id="r_over" checked> 오버</label><button class="rsosbtn" type="button" id="r_sos">긴급</button><button class="ptt" type="button" id="r_send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>송신</button></div>
     </div>
   </div>
 </section>
@@ -622,7 +650,7 @@ label.f,.f{display:grid;gap:4px;font-size:13px;color:var(--dim);font-weight:700}
 .foot{border-top:1px solid var(--line);margin-top:40px;padding:18px 0 40px;font-size:13px;color:var(--dim);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .t-paper .foot{color:#bca983;border-color:#6d5a44}
 </style>
-<div class="foot mono"><span>BJ-NET v5.1 · 백지 클랜 정보본부 제작</span><span>보안 등급: 대외비 · 무단 복제 시 총사령관 호출</span></div>
+<div class="foot mono"><span>BJ-NET v5.2 · 백지 클랜 정보본부 제작</span><span>보안 등급: 대외비 · 무단 복제 시 총사령관 호출</span></div>
 </main>
 
 <style>
@@ -647,9 +675,10 @@ label.f,.f{display:grid;gap:4px;font-size:13px;color:var(--dim);font-weight:700}
 .hold{display:grid;place-items:center;margin:16px auto 6px;width:130px;height:130px;border-radius:50%;border:3px solid var(--gold);background:conic-gradient(var(--gold) calc(var(--p,0)*1%),transparent 0);position:relative;color:var(--gold);touch-action:none;user-select:none}
 .hold::before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--panel)}
 .hold svg{position:relative;width:60px;height:72px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(160%);background:var(--acc);color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;z-index:70;transition:transform .3s;max-width:calc(100% - 32px);text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(calc(100% + 60px));visibility:hidden;background:var(--acc);color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;z-index:70;transition:transform .3s;max-width:calc(100% - 32px);text-align:center}
 .toast.ok{background:#1f7a3a}
-.toast.on{transform:translateX(-50%) translateY(0)}
+.toast.on{transform:translateX(-50%) translateY(0);visibility:visible}
+.toast:empty{display:none}
 </style>
 <div class="ov scan" id="scanOv" role="status">
   <div>
@@ -1525,9 +1554,9 @@ function renderRadio(newIds = []){
   S.radio.forEach(m => {
     const d = dayOf(m.created_at); if (d !== day) { day = d; html += `<div class="sysline">${esc(d)}</div>`; }
     const me = m.from_no === S.me;
-    html += `<div class="rmsg${me ? " me" : ""}${m.kind === "sos" ? " sos" : ""}" data-id="${Number(m.id)}">
+    html += `<div class="rmsg${me ? " me" : ""}${m.kind === "sos" ? " rsos" : ""}${newIds.includes(Number(m.id)) ? " fresh" : ""}" data-id="${Number(m.id)}">
       <div class="av">${face(m.from_no)}</div>
-      <div class="bub"><div class="rmeta"><button class="who" type="button" data-who="${esc(m.from_no)}">${esc(nameOf(m.from_no))}</button>${tierOf(m.from_no) ? `<span class="adm2">${tierOf(m.from_no) === "max" ? "사령관" : "관리자"}</span>` : ""}<span class="rk2">${esc(rankLine(m.from_no))}</span><span class="mono">${esc(hhmm(m.created_at))}</span>${S.admin ? `<button class="rdel" type="button" data-del="${Number(m.id)}" aria-label="무전 삭제">×</button>` : ""}</div><div class="rtxt"></div></div>
+      <div class="bub"><div class="rmeta"><button class="who" type="button" data-who="${esc(m.from_no)}">${esc(nameOf(m.from_no))}</button>${me ? `<span class="me2">(나)</span>` : ""}${tierOf(m.from_no) ? `<span class="adm2">${tierOf(m.from_no) === "max" ? "사령관" : "관리자"}</span>` : ""}<span class="rk2">${esc(rankLine(m.from_no))}</span><span class="tm mono">${esc(hhmm(m.created_at))}</span>${S.admin ? `<button class="rdel" type="button" data-del="${Number(m.id)}" aria-label="무전 삭제">×</button>` : ""}</div><div class="rtxt"></div></div>
     </div>`;
   });
   if (!S.radio.length) html += `<div class="sysline">아직 무전이 없습니다. 첫 무전을 보내 보세요.</div>`;
@@ -1617,7 +1646,14 @@ async function enterRadio(){
   await Promise.all([loadRadio(), sleep(950)]);
   s.querySelector(".tuneOv")?.remove();
   renderRadio(); $("#radioLog").scrollTop = $("#radioLog").scrollHeight;
+  fitRadio();
 }
+function fitRadio(){
+  if (innerWidth > 600) return;
+  const crew = document.querySelector("#radioBox .crew"), head = document.querySelector("header");
+  window.scrollTo({ top: crew.getBoundingClientRect().top + scrollY - head.offsetHeight - 6, behavior:"smooth" });
+}
+$("#r_text").addEventListener("focus", () => setTimeout(() => { const l = $("#radioLog"); l.scrollTop = l.scrollHeight; }, 350));
 function ping(kind){ try { radioCh && radioCh.send({ type:"broadcast", event:"ping", payload:{ k:kind } }); } catch(e) {} }
 function resetRadio(){ stopPresence(); S.radio = []; lastRadio = 0; firstRadio = true; radioUnread = 0; renderBadges(); $("#radioLog").innerHTML = ""; }
 setInterval(() => { if (!S.token || document.hidden) return; if (radioOpen()) loadRadio(); }, 5000);
